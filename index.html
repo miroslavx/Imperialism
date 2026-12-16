@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Imperialism: Русская Америка</title>
+<meta name="claude:search" content="Пиксельная стратегия в духе DOS-игр 90-х о Российско-американской компании: Аляска 1799–1930, промысел, город на сетке, народы Аляски, Петербург, Книга указов и развилка 1867 года.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#141c2a">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="root"></div>
+<div id="rot"><div class="ph"></div><div>Поверните телефон горизонтально</div></div>
+<script src="js/art.js"></script>
+<script src="js/bookart.js"></script>
+<script src="js/art2.js"></script>
+<script src="js/data.js"></script>
+<script src="js/decrees.js"></script>
+<script src="js/evdata.js"></script>
+<script src="js/texts.js"></script>
+<script src="js/content.js"></script>
+<script src="js/game.js"></script>
+<script src="js/city.js"></script>
+<script src="js/year.js"></script>
+<script src="js/events.js"></script>
+<script src="js/petersburg.js"></script>
+<script src="js/trade.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/book.js"></script>
+<script src="js/end.js"></script>
+<script src="js/mail.js"></script>
+<script src="js/codex.js"></script>
+<script src="js/manor.js"></script>
+<script src="js/aud.js"></script>
+<script>
+(function () {
+  function start(data) {
+    let done = false;
+    const go = () => {
+      if (done) return; done = true;
+      prefLoad(); if (ART.init) ART.init(); buildMain(); genMap(); fit();
+      document.addEventListener('pointerdown', () => { auUnlock(); musicNow(); }, { once: true });
+      document.addEventListener('keydown', () => { auUnlock(); musicNow(); }, { once: true });
+      if (data && data.save) {
+        try { deserialize(data.save); if (data.cam) { S.zoom = data.zoom || 1; S.cam = data.cam; } enterMap(); } catch (e) { openTitle(); }
+      } else openTitle();
+      requestAnimationFrame(loop);
+    };
+    const fl = document.fonts && document.fonts.load
+      ? Promise.all([document.fonts.load('9px Vga', 'Аа Яя Aa'), document.fonts.load('8px Pix', 'Аа Яя Aa'), document.fonts.load('700 16px Pix', 'IMPERIALISM')])
+      : Promise.resolve();
+    Promise.race([fl, new Promise(r => setTimeout(r, 2500))]).then(go, go);
+  }
+  window.claude?.hot?.snapshot?.(() => ({ save: typeof G !== 'undefined' && G && !G.over ? serialize() : null, cam: S.cam, zoom: S.zoom }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>
