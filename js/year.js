@@ -20,7 +20,7 @@ function huntYear(rep) {
     const owner = g === 'sit' ? 'tl_sitka' : g === 'yak' ? 'tl_yakutat' : null;
     if (owner && G.pw[owner].act && !G.pw[owner].ag.pravo && G.pw[owner].rel < 60 && rnd() < .3 * (1 + (G.mods.raid || 0))) {
       relAdd(owner, -5); h *= .5; const nmz = deathNames(1 + Math.floor(rnd() * 2), 'в стычке');
-      news(`${u.nm || 'Партия'}: стычка в водах ${PW[owner].n}. Погибли: ${nmz}.`);
+      news(`${u.nm || 'Партия'} зашла в чужие воды, и хозяева (${PW[owner].n}) встретили её стрельбой. Погибли: ${nmz}.`);
     }
     let pelts = Math.round(4 * h * (owner && G.pw[owner].ag.pravo ? .85 : 1));
     gr.S = Math.max(0, gr.S - h * (1 + (G.mods.depl || 0)));
@@ -63,7 +63,7 @@ function voyagesYear(rep) {
     if (G.yr.noShips && v.m === 'spb') { v.back = G.year + 1; G.voy.push(v); continue; }
     if (risk > 0 && rnd() < risk) {
       L.push(`${v.n}: судно погибло, груз на дне`); G.stat.wrecks = (G.stat.wrecks || 0) + 1;
-      news(`${v.n} не вернулся: у мыса нашли обломки. Груз и выручка пропали.`);
+      news(`${v.n}: судно не вернулось. Осенью у мыса нашли обломки и бочонок с клеймом компании. Груз и выручка пропали.`);
       if (v.ship) { const u = byId(v.ship); if (u) killUnit(u); deathNames(2 + Math.floor(rnd() * 4), 'кораблекрушение'); }
       continue;
     }
@@ -96,10 +96,10 @@ function foodYear(rep) {
   const freshShare = uF / pop, div = (p.fresh > 0) + (fish > 0) + (G.st.bread + ub > 0);
   G.yr.fresh = freshShare; G.yr.div = div; G.yr.months = months;
   const L = [`хватило ${foodUntil(months)}`];
-  if (months < 6 && months >= 3) { G.order = clamp(G.order - 3, 0, 100); L.push('урезали пайки'); }
-  if (months < 3 && months >= 1) { G.order = clamp(G.order - 10, 0, 100); G.stat.famine++; const n = Math.max(2, Math.round(pop * .03)); removePop(n); L.push(`голодная зима: умерли ${deathNames(Math.min(n, 4), 'голод')}${n > 4 ? ' и другие' : ''}`); }
+  if (months < 6 && months >= 3) { G.order = clamp(G.order - 3, 0, 100); L.push('с рождества пайки урезали вдвое'); }
+  if (months < 3 && months >= 1) { G.order = clamp(G.order - 10, 0, 100); G.stat.famine++; const n = Math.max(2, Math.round(pop * .03)); removePop(n); L.push(`голодная зима, ели ремни и ракушки; не дожили до весны ${deathNames(Math.min(n, 4), 'голод')}${n > 4 ? ' и другие' : ''}`); }
   if (months < 1) { G.stat.famine++; G.yr.famine0 = 1; }
-  if (freshShare < .2) L.push('мало свежей еды: цинга');
+  if (freshShare < .2) L.push('свежего на столе почти не было, к весне пошла цинга');
   rep.push({ n: 'Еда', L });
 }
 function healthYear() {
@@ -109,7 +109,7 @@ function healthYear() {
   h += (G.yr.fresh ?? .3) < .2 ? -12 : 0; h += G.yr.div >= 3 ? 5 : 0; h += G.mods.health || 0; if ((G.lastMonths ?? 8) < 3) h -= 10;
   if (colonyHas('lazaret') && G.disc.narcosis) h += 3;
   G.health = clamp(Math.round(h), 5, 95);
-  if (G.health < 40) { const pop = popTotal(), d = Math.max(1, Math.round(pop * (40 - G.health) / 500)); removePop(d); news(`Цинга и хвори: за зиму умерли ${deathNames(Math.min(d, 3), 'цинга')}${d > 3 ? ` и ещё ${d - 3}` : ''}.`); }
+  if (G.health < 40) { const pop = popTotal(), d = Math.max(1, Math.round(pop * (40 - G.health) / 500)); removePop(d); news(`Цинга и хвори не отпускали всю зиму. Схоронили: ${deathNames(Math.min(d, 3), 'цинга')}${d > 3 ? ` и ещё ${cnt(d - 3, 'человека', 'человек', 'человек')}` : ''}.`); }
 }
 
 /* ---------- порядок ---------- */
@@ -137,7 +137,7 @@ function factionsYear(profit) {
   if (G.laws.draft === 'quota') facAdd('toy', -2);
   if (tp[3] > 0) facAdd('kre', 1);
   if (G.yr.wars) facAdd('flot', 2);
-  for (const k in G.fl) if (G.fl[k] && G.year > G.fl[k].to) { const old = G.fl[k].name; G.fl[k] = genLeader(k); if (facActive(k)) news(`${DATA.FACS[k]}: у фракции новый вожак — ${G.fl[k].name} (вместо ${old}).`); }
+  for (const k in G.fl) if (G.fl[k] && G.year > G.fl[k].to) { const old = G.fl[k].name; G.fl[k] = genLeader(k); if (facActive(k)) news(`${DATA.FACS[k]}: ${old} отошёл от дел. Теперь за них говорит ${G.fl[k].name}.`); }
 }
 function deptsYear(profit, divPaid) {
   const D = G.dept, d = (k, v) => { if (D[k] !== undefined) D[k] = clamp(D[k] + v, 0, 100); };

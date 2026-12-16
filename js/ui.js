@@ -743,7 +743,7 @@ function attackDlg(u, x, y) {
   let warn = '';
   if (isNat(tgt)) { if (G.pw[tgt].rel >= 20) warn += `<br><span class=bad>Первый выстрел — и ${PW[tgt].n} станут врагами. Такое не забывают поколениями.</span>`; if (s && !d) warn += '<br><span class=bad>В селении женщины и дети. Сожжёте — об этом напишут ревизоры и будут помнить, когда про меха все забудут.</span>'; }
   dlg({ title: 'Атака', por: 'officer', text: `${UT(u).s} против: ${nmT}.<br>Командир прикидывает: <b>шансы ${ol.n}</b>${S.acct ? ` (${Math.round(o.p * 100)}%)` : ''}.<br><i class=say>«${ol.say}»</i>` + (S.acct ? `<br><span class=dim>сила ${o.A.toFixed(1)} против ${o.D.toFixed(1)}<br>${o.ml.map(m => '· ' + m).join('<br>')}</span>` : '') + warn,
-    opts: [{ n: 'В атаку!', fn: () => { const r = doAttack(u, x, y); sfx(r.win ? 'win' : 'lose'); updateMet(); dlg({ title: r.win ? 'Поле за нами' : 'Отбиты', por: 'officer', text: r.msg + (G.yr.dead && G.yr.dead.length ? `<br><span class=dim>Погибли: ${G.yr.dead.slice(-3).join(', ')}</span>` : ''), opts: [{ n: 'Дальше', fn: () => autoNext() }] }); } }, { n: 'Отмена' }] });
+    opts: [{ n: 'В атаку!', sub: 'назад дороги не будет', fn: () => { const r = doAttack(u, x, y); sfx(r.win ? 'win' : 'lose'); updateMet(); dlg({ title: r.win ? 'Поле за нами' : 'Отбиты', por: 'officer', text: r.msg + (G.yr.dead && G.yr.dead.length ? `<br><span class=dim>Погибли: ${G.yr.dead.slice(-3).join(', ')}</span>` : ''), opts: [{ n: 'Дальше', fn: () => autoNext() }] }); } }, { n: 'Отставить' }] });
 }
 function runGotos() {
   for (const u of G.units.filter(u => u.o === 'P' && u.goto && u.loc === 'map')) {
@@ -848,7 +848,8 @@ function startGame(mode) {
   buildMail(G.wn, true);
   const P = TX.PROLOGUE || {};
   dlg({ title: P.t || 'Лето 1799 года', img: A2f('epi', 'city', 160, 96) || null, imgW: 80, imgH: 48, por: 'baranov', wide: 1, text: fmt(P.x || 'Кадьяк, Павловская гавань. Вы — главный правитель Русской Америки.') + (P.how ? '<div class=howto>' + P.how.map(h => `<div>· ${h}</div>`).join('') + '</div>' : ''), opts: [{ n: P.go || 'За работу' }] });
-  refresh(); fit(); helpCard('map');
+  S.seen = S.seen || {}; S.seen.h_map = 1;
+  refresh(); fit();
 }
 function enterMap() {
   closeOv(); S.scr = 'map'; S.moving = null; S.era = undefined; applyEra(false);

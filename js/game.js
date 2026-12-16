@@ -293,6 +293,9 @@ function odds(a, d, tx, ty) {
 }
 function bestDef(list, a, tx, ty) { let b = null, bp = 2; for (const d of list) { if (UT(d).civ && list.some(o => !UT(o).civ)) continue; const p = odds(a, d, tx, ty).p; if (p < bp) { bp = p; b = d; } } return b; }
 function hurt(u) { if (u.hp > 1) { u.hp = 1; return 'ослаблен'; } killUnit(u); return 'уничтожен'; }
+/* исход боя одной фразой: кто, кого и чем кончилось */
+const BATTLE = { winHurt: ['{враг} отброшены и унесли раненых. Они вернутся, но не скоро.', '{враг} дрогнули и отошли, оставив убитых. Добивать было некому.'], winKill: ['{враг} разбиты наголову. Те, кто уцелел, ушли в лес.', 'От отряда «{враг}» никого не осталось в строю.'], winCiv: ['{враг} разбежались, бросив поклажу.'], loseHurt: ['{наш}: отбиты с потерями. Половина людей в строю, половина на носилках.', '{наш}: атака захлебнулась. Отошли, унося раненых.'], loseKill: ['{наш}: отряд погиб. Вернулись двое, и те без ружей.', '{наш}: из боя не вышел никто, кому можно было бы отдать приказ.'] };
+const battleTxt = (k, ex) => fmt(pick(BATTLE[k]), ex);
 function doAttack(a, tx, ty) {
   const s = settAt(tx, ty), defs = unitsAt(tx, ty).filter(o => o.o !== a.o), d = bestDef(defs, a, tx, ty);
   const o = odds(a, d, tx, ty), win = rnd() < o.p, res = { win, p: o.p, msg: '' };
@@ -300,24 +303,24 @@ function doAttack(a, tx, ty) {
   const dn = d ? UT(d).s : s ? s.n : '?';
   if (win) {
     if (a.hp === 2 && rnd() < .25 && !UT(a).ship) a.vet = 1;
-    if (d) { if (UT(d).civ) { killUnit(d); res.msg = `${dn}: отряд рассеян.`; } else res.msg = `${dn}: ${hurt(d)}.`; if (d.o === 'P') deathNames(2, 'в бою'); }
+    if (d) { if (UT(d).civ) { killUnit(d); res.msg = battleTxt('winCiv', { 'враг': dn }); } else res.msg = battleTxt(hurt(d) === 'ослаблен' ? 'winHurt' : 'winKill', { 'враг': dn }); if (d.o === 'P') deathNames(2, 'в бою'); }
     else if (s) res.msg = razeSett(a, s);
-  } else { res.msg = `${UT(a).s}: ${hurt(a)}.`; if (a.o === 'P') deathNames(2, 'в бою'); }
+  } else { res.msg = battleTxt(hurt(a) === 'ослаблен' ? 'loseHurt' : 'loseKill', { 'наш': a.nm || UT(a).s }); if (a.o === 'P') deathNames(2, 'в бою'); }
   const tgt = d ? d.o : s ? s.o : null;
   if (a.o === 'P' && tgt && isNat(tgt)) { relSet(tgt, Math.min(G.pw[tgt].rel, 12)); trustAdd(-1, ['mid']); G.stat.wars++; }
   return res;
 }
 function razeSett(a, s) {
-  if (s.o === 'P') { raidSett(s, a.o); return `${s.n} разграблен!`; }
+  if (s.o === 'P') { raidSett(s, a.o); return `${s.n}: склады разграблены, над частоколом дым.`; }
   s.dead = true;
   if (a.o === 'P') {
     relAdd(s.o, -40); for (const k in G.pw) if (k !== s.o && G.pw[k].act && PW[k].tl && PW[s.o].tl) relAdd(k, -10);
     trustAdd(-5); G.legacy -= 10; G.stat.razed++; G.pw[s.o].pop = Math.round(G.pw[s.o].pop * .85);
-    news(`Сожжено селение ${s.n}. Об этом напишут ревизоры.`);
+    news(`Селение ${s.n} сожжено дотла. Кто успел, ушёл в лес. Ревизоры об этом напишут, а соседи будут помнить и без бумаги.`);
   }
   if (s.cap) { const nx = G.setts.find(t => !t.dead && t.o === s.o); if (nx) nx.cap = 1; }
   computeOwn();
-  return `${s.n} сожжено.`;
+  return `${s.n} горит. К вечеру от домов останутся столбы.`;
 }
 /* набег на своё поселение: потери складов и людей с именами */
 function raidSett(s, by) {
@@ -325,7 +328,7 @@ function raidSett(s, by) {
   const fl = Math.min(G.food, Math.round(G.food * .1)); G.food -= fl;
   G.order = clamp(G.order - 6, 0, 100);
   const nm = deathNames(1 + Math.floor(rnd() * 3), 'при набеге');
-  news(`${ownerName(by)} нападают на ${s.n}: унесено товаров ${lost}, сгорели запасы еды. Погибли: ${nm}.`);
+  news(`${ownerName(by)} напали на ${s.n}: унесли ${cnt(lost, 'тюк', 'тюка', 'тюков')} товара, подожгли амбар с юколой. Погибли: ${nm}.`);
 }
 function settDef(s) { const C = G.C[s.id]; let d = s.k === 'red' ? 1 : s.k === 'cap' ? 1 : 0; if (C) for (const b of C.bl) if (BL[b.t].def && bOk(C, b)) d += BL[b.t].def; d += unitsAt(s.x, s.y).filter(u => u.o === 'P' && UT(u).mil).length; return d * (1 + (G.mods.def || 0)); }
 
@@ -557,7 +560,7 @@ function aiTurn() {
         let best = null, bd = 7;
         for (const t of G.units) if (t.o === 'P' && t.loc === 'map' && !t.on && MAP.ter[idx(t.x, t.y)]) { const d = cheb(u.x, u.y, t.x, t.y); if (d < bd) { bd = d; best = [t.x, t.y]; } }
         for (const s of playerSetts()) if (!s.off) { const d = cheb(u.x, u.y, s.x, s.y); if (d < bd) { bd = d; best = [s.x, s.y]; } }
-        if (best && bd === 1) { const r = doAttack(u, best[0], best[1]); news(`${P.n} нападают: ${r.msg}`); continue; }
+        if (best && bd === 1) { const r = doAttack(u, best[0], best[1]); news(`${P.n} вышли на тропу войны. ${r.msg}`); continue; }
         if (best) { aiStep(u, best[0], best[1]); continue; }
       }
       if (rnd() < .5) { const h = G.setts.find(s => s.id === u.home) || G.setts.find(s => s.o === k && !s.dead); const opts = D8.map(([dx, dy]) => [u.x + dx, u.y + dy]).filter(([a, b]) => canEnter(u, a, b) && !hostileAt(u, a, b) && !settAt(a, b) && (!h || cheb(a, b, h.x, h.y) <= 3)); if (opts.length) { const [a, b] = pick(opts); stepUnit(u, a, b); } }

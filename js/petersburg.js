@@ -180,11 +180,11 @@ function govCandidates() {
   return out;
 }
 function govTermEnds() { const g = G.gov; if (!g) return true; if (g.k === 'baranov') return G.year >= 1818; return G.year >= g.from + (g.term || 5); }
-function govRecall() { const g = genGov('navy', G.year * 5); setGov(g); news(`Петербург отозвал правителя и прислал нового: ${g.name}. Выбирать не дали.`); G.log.push(`${G.year}: правитель отозван Петербургом`); }
+function govRecall() { const g = genGov('navy', G.year * 5); setGov(g); news(`Петербург отозвал правителя и прислал нового: ${g.name}. Вашего мнения не спрашивали.`); G.log.push(`${G.year}: правитель отозван Петербургом`); }
 function govGoodYear(profit) {
   const g = G.gov; if (!g) return;
   if (profit > 0 && G.order >= 55) g.good = (g.good || 0) + 1;
-  if (g.good >= 3 && (g.rank || 0) < 3) { g.good = 0; g.rank = (g.rank || 0) + 1; news(`${g.name} произведён в следующий чин.`); }
+  if (g.good >= 3 && (g.rank || 0) < 3) { g.good = 0; g.rank = (g.rank || 0) + 1; news(`${g.name} произведён в следующий чин. В кают-компании по этому случаю открыли последний ящик мадеры.`); }
   if (G.trust >= 70) g.tr = (g.tr || 0) + 1; else g.tr = 0;
   if (g.tr >= 3 && (g.orders || 0) < 3) { g.tr = 0; g.orders = (g.orders || 0) + 1; trustAdd(2); news(`${g.name} награждён орденом ${['Святой Анны', 'Святого Владимира', 'Святого Станислава'][g.orders - 1]}.`); }
 }

@@ -9,7 +9,7 @@ const redraw = () => { if (S.ov && S.ov.redraw) S.ov.redraw(); refresh(); };
 const row = (...c) => el('div', 'row', ...c);
 const hdr = (title, ...rest) => el('div', 'hdr', el('span', 'ht', title), el('span', 'hs', ...rest.slice(0, -1)), rest[rest.length - 1]);
 const bar = (v, max, col, w = 60) => el('span', { cls: 'bar', st: { width: w + 'px' } }, el('i', { st: { width: Math.round(clamp(v / max, 0, 1) * w) + 'px', background: col } }));
-const goodTag = (g, n) => el('span', 'gt', g === 'people' ? pic(ART.fig('artel'), 12, 12) : pic(ART.good(g), 12, 12), n !== undefined ? String(n) : g === 'people' ? 'люди' : GD[g].n);
+const goodTag = (g, n) => el('span', { cls: 'gt', title: g === 'people' ? 'Промышленники по контракту на семь лет' : (GD[g].lore && GD[g].lore.s) || GD[g].d || '' }, g === 'people' ? pic(ART.fig('artel'), 12, 12) : pic(ART.good(g), 12, 12), n !== undefined ? String(n) : g === 'people' ? 'работники' : GD[g].n);
 const exitBtn = (t = 'Выход') => btn(t, () => (S.ov && S.ov.back ? S.ov.back() : closeOv()), 'sm r');
 const facFace = (k, v) => A2f('mini', k, moodOf(v)) || BOOK.mini(k);
 const moodOf = v => (v < 15 ? 0 : v < 30 ? 1 : v < 55 ? 2 : v < 75 ? 3 : 4);
@@ -433,13 +433,13 @@ function drawPeoples(o) {
 function openPeter(k) { S.ptv = { k: k || (S.ptv && S.ptv.k) || 'board' }; openOv('peter', (o, ov) => { ov.redraw = () => drawPeter(o); ov.refit = ov.redraw; drawPeter(o); }); helpCard('petersburg'); }
 function drawPeter(o) {
   const V = S.ptv; o.innerHTML = '';
-  const act = Object.keys(DATA.DEPTS).filter(deptActive); if (!act.includes(V.k)) V.k = act[0];
+  const act = Object.keys(DATA.DEPTS).filter(deptActive); if (V.k !== '_sale' && !act.includes(V.k)) V.k = act[0];
   const scr = el('div', 'scr wood peter');
   const used = (G.pets || []).filter(q => q.y === G.year).length;
   scr.append(hdr('Петербург', `${trustWord(G.trust)}${acctN(G.trust)} · ${used >= petMax() ? 'прошения на этот год отправлены' : `можно отправить ещё ${cnt(petMax() - used, 'прошение', 'прошения', 'прошений')}`}`, exitBtn()));
   const body = el('div', 'fbody'), L = el('div', 'clist scroll'), R = el('div', 'cmain scroll');
   for (const k of act) { const v = G.dept[k]; L.append(el('div', { cls: 'pli' + (k === V.k ? ' on' : ''), on: () => { V.k = k; sfx('page'); redraw(); } }, pic(facFace(k, v), 12, 12), el('div', 'plc', el('div', null, DATA.DEPTS[k].n), el('div', 'dim', moodWord(v) + (S.acct ? ` ${v}` : ''))))); }
-  if (G.year >= 1856 && !G.saleRes) L.append(btn('Вопрос о продаже', () => { V.k = '_sale'; redraw(); }, 'sm wide' + (V.k === '_sale' ? ' on' : '')));
+  if (G.year >= 1856 && !G.saleRes) L.prepend(btn('Вопрос о продаже', () => { V.k = '_sale'; sfx('page'); redraw(); }, 'sm wide' + (V.k === '_sale' ? ' on' : ' r')));
   if (V.k === '_sale') saleView(R);
   else {
     const k = V.k, D = DATA.DEPTS[k], v = G.dept[k];
@@ -503,8 +503,8 @@ function openGovPick() {
       for (const c of P.c) {
         const pk = c.hist ? c.k : A2f('govPor', c.kind, c.seed || 1, c.age || 0, c.rank || 0, 0) || 'officer';
         const T0 = c.traits.map(t => `<b>${t}</b> — ${(DATA.TRAITS[t] || {}).d || ''}`).join('<br>');
-        const fac = (c.fac || []).map(f => DATA.FACSH[f]).join(', ');
-        cards.append(el('div', 'gcard', pic(por(pk), 40, 48), el('div', 'gname', c.name), el('div', 'dim', `${c.origin || ''}${c.hist ? ' · жил на самом деле' : ''}`), el('div', { cls: 'gtr', html: T0 }), c.quote ? el('div', 'say', `«${c.quote}»`) : '', fac ? el('div', 'dim', `За него просят: ${fac.toLowerCase()}`) : '', btn('Передать дела', () => { setGov(c); G.govPick = null; G.log.push(`${G.year}: ${govTitle()} — ${c.name}`); sfx('stamp'); closeOv(); toast(`Дела принял ${c.name}`, 60); }, 'g wide')));
+        const fac = (c.fac || []).map(f => DATA.FACS[f]).join(', ');
+        cards.append(el('div', 'gcard', pic(por(pk), 40, 48), el('div', 'gname', c.name), el('div', 'dim', `${c.origin || ''}${c.hist ? ' · жил на самом деле' : ''}`), el('div', { cls: 'gtr', html: T0 }), c.quote ? el('div', 'say', `«${String(c.quote).replace(/^«|»\.?$/g, '')}»`) : '', fac ? el('div', 'dim', `За него просят: ${fac.toLowerCase()}`) : '', btn('Передать дела', () => { setGov(c); G.govPick = null; G.log.push(`${G.year}: ${govTitle()} — ${c.name}`); sfx('stamp'); closeOv(); toast(`Дела принял ${c.name}`, 60); }, 'g wide')));
       }
       scr.append(cards); o.append(scr);
     };

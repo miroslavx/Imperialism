@@ -2,7 +2,7 @@
 /* ================= ЛОГОТИП И ЗНАЧКИ ОФОРМЛЕНИЯ =================
    Буквы заголовка нарисованы по клеткам (9×13, с засечками), увеличены вдвое и отлиты «в золоте»:
    полосы градиента с дизерингом, светлая фаска сверху и слева, тёмная снизу и справа, обводка и тень.
-   Раз в несколько секунд по буквам пробегает блик. */
+   Раз в несколько секунд по буквам пробегает блик. Лента под логотипом свёрстана в style.css (.trib). */
 const LOGO = (() => {
   const { cv, R, P, memo, sh } = ART;
   const GL = {
@@ -54,25 +54,10 @@ const LOGO = (() => {
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { if (!m[j * W + i]) continue; const d = i + j - pos - H / 2; if (d >= 0 && d < 5) R(x, 3 + i, 3 + j, 1, 1, d < 2 || ((i + j) & 1) ? '#ffffff' : '#fff6c0'); }
     return c;
   }
-  /* лента с подписью под логотипом */
-  function ribbon(text, W) {
-    return memo('rb' + text + W, () => {
-      const t = ART.text(text, '#fff4d8', '#4a0c08', 8), w = Math.max(W || 0, t.width + 22), [c, x] = cv(w, 15);
-      R(x, 6, 2, w - 12, 10, '#a82018'); R(x, 6, 2, w - 12, 1, '#e05040'); R(x, 6, 11, w - 12, 1, '#5a0c08'); R(x, 6, 3, w - 12, 1, '#c83424');
-      for (const s of [0, 1]) {                                            // хвосты ленты
-        const X = s ? w - 7 : 0, d = s ? 1 : -1;
-        for (let j = 0; j < 10; j++) { const cut = Math.abs(j - 4.5) < 2.2 ? 3 - Math.round(Math.abs(j - 4.5)) : 0; R(x, s ? X : X + cut, 5 + j, 7 - cut, 1, '#7a140e'); }
-        R(x, s ? X : X + 5, 12, 2, 1, '#3a0604'); P(x, s ? X - 1 : X + 7, 12, '#3a0604'); void d;
-      }
-      x.drawImage(t, Math.round((w - t.width) / 2), -1);
-      return ART.outline(c, '#1a0806');
-    });
-  }
   /* герб для шапок окон и титула: двуглавый орёл на флаге компании */
   function crest(s = 1) {
     return memo('crest' + s, () => {
       const [c, x] = cv(27, 23);
-      const e = typeof ART2 !== 'undefined' && ART2.portrait ? null : null; void e;
       // лавровые ветви
       for (let k = 0; k < 7; k++) { const a = Math.PI * (.62 + k * .11), r = 11; for (const sx of [-1, 1]) { const px = 13 + sx * Math.round(Math.cos(a) * -r), py = 12 + Math.round(Math.sin(a) * r * .9); R(x, px, py, 2, 1, k & 1 ? '#3a7a3a' : '#5aa04a'); P(x, px + (sx > 0 ? 1 : 0), py - 1, '#7ac060'); } }
       // щит с триколором
@@ -91,5 +76,5 @@ const LOGO = (() => {
   function rosette(col = '#f8d860') { return memo('ros' + col, () => { const [c, x] = cv(7, 7); for (let j = 0; j < 7; j++) { const w = 3 - Math.abs(3 - j); R(x, 3 - w, j, w * 2 + 1, 1, j < 3 ? col : sh(col, .7)); } P(x, 3, 3, '#7a1206'); P(x, 2, 2, '#fffbe0'); return ART.outline(c, '#1a0c04'); }); }
   /* значок вкладки браузера */
   function favicon() { try { const src = crest(), [c, x] = cv(32, 32); R(x, 0, 0, 32, 32, '#141c2a'); x.drawImage(src, 0, 0, src.width, src.height, 1, 2, 30, 26); let l = document.querySelector('link[rel=icon]'); if (!l) { l = document.createElement('link'); l.rel = 'icon'; document.head.append(l); } l.href = c.toDataURL(); } catch (e) { /* без значка */ } }
-  return { wordmark, shine, ribbon, crest, rosette, favicon, GL };
+  return { wordmark, shine, crest, rosette, favicon, GL };
 })();
