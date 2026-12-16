@@ -1,5 +1,5 @@
 'use strict';
-/* ART2 — дополнительная процедурная пиксельная графика «Imperialism: Русская Америка» (Российско-американская компания, 1799–1930).
+/* ART2 - дополнительная процедурная пиксельная графика "Imperialism: Русская Америка" (Российско-американская компания, 1799-1930).
    Все портреты (ART.POR + ART.portrait 40×48, крупные 56×72 с настроениями, мини-лица 24×24, генератор правителей),
    фоны аудиенций, Дом правителя на Кекуре, текстуры и рамки семи эпох, стол и кабинет правителя, значки писем,
    эпилоги, карточки помощи, гравюры открытий и событий, украшения карты (роза, картуш, байдарки, дым, флаги), сургуч, пометки на полях.
@@ -86,7 +86,7 @@ const ART2 = (() => {
   function snowfall(x, W, H, f, n = 40, seed = 5, c = '#f0f4f8') { for (let i = 0; i < n; i++) { const X = (hash(i, seed) * W + Math.sin((f + i * 7) / 9) * 3) % W, Y = (hash(i, seed + 1) * H + f * (.4 + hash(i, seed + 2) * .5)) % H; P(x, X, Y, c); } }
 
   /* ---------- суда ---------- */
-  /* парусник в профиль, нос вправо; s — масштаб (1 = 30 px), kind: brig | sloop | frigate */
+  /* парусник в профиль, нос вправо; s - масштаб (1 = 30 px), kind: brig | sloop | frigate */
   function shipSail(x, X, Y, s, flag = 'rac', kind = 'brig', f = 0, hull = '#2e241c') {
     X = RD(X); Y = RD(Y);
     const L = RD(30 * s), hh = Math.max(2, RD(5 * s));
@@ -106,7 +106,7 @@ const ART2 = (() => {
     if (flag && s >= .5) flagW(x, X + 1, Y - RD(9 * s), flag, Math.max(3, RD(6 * s)), Math.max(2, RD(4 * s)), f * .4, s > 1 ? 1 : 0);
     if (flag && fm) R(x, fx, fy - 2, 1, 2, '#3a2412');
   }
-  /* пароход: корпус, рубка, труба с дымом; f — кадр для дыма */
+  /* пароход: корпус, рубка, труба с дымом; f - кадр для дыма */
   function steamer(x, X, Y, s, flag = 'rac', f = 0, smokeOn = true) {
     X = RD(X); Y = RD(Y);
     const L = RD(34 * s), hh = Math.max(2, RD(5 * s));
@@ -134,7 +134,7 @@ const ART2 = (() => {
   }
 
   /* ---------- постройки ---------- */
-  /* изба из брёвен: левый край X, низ Y; roof — тёс; snow — снежная шапка */
+  /* изба из брёвен: левый край X, низ Y; roof - тёс; snow - снежная шапка */
   function izba(x, X, Y, w, h, opt = {}) {
     X = RD(X); Y = RD(Y); const lg = opt.log || K.logM, rf = opt.roof || K.tes, rh = opt.rh || RD(w * .38);
     R(x, X, Y - h, w, h, lg); for (let j = Y - h + 1; j < Y; j += 2) R(x, X, j, w, 1, sh(lg, .78));
@@ -145,7 +145,7 @@ const ART2 = (() => {
     for (let i = 0; i < wn; i++) { const wx = X + RD((i + .5) * w / wn) - 1, wy = Y - h + RD(h * .3); R(x, wx, wy, 3, 3, opt.lit ? K.win : '#24303a'); P(x, wx + 1, wy + 1, opt.lit ? K.winD : '#3a4a58'); R(x, wx - 1, wy - 1, 5, 1, opt.trim || '#c8b080'); }
     if (opt.chim) { R(x, X + w - 6, Y - h - rh + 1, 2, 4, '#6a5a50'); }
   }
-  /* деревянная церковь с луковкой и звонницей; X — центр, Y — низ, s — масштаб */
+  /* деревянная церковь с луковкой и звонницей; X - центр, Y - низ, s - масштаб */
   function church(x, X, Y, s = 1, wall = '#d8c8a0', dome = '#3a7a6a', lit = false) {
     X = RD(X); Y = RD(Y); const w = RD(14 * s), h = RD(10 * s);
     R(x, X - (w >> 1), Y - h, w, h, wall); R(x, X + (w >> 1) - RD(3 * s), Y - h, RD(3 * s), h, sh(wall, .76));
@@ -206,7 +206,7 @@ const ART2 = (() => {
 
   /* ---------- человечки 11×16 для сцен ---------- */
   /* o: sk кожа, c одежда, l ноги, hat (cap fur bic navy kerch bent spruce hood top slouch bud kepka klob), hc, robe (длиннополое),
-        pose (stand walk up arm sit row), it (предмет: gun axe paddle bag flag paper fish), ic — цвет предмета */
+        pose (stand walk up arm sit row), it (предмет: gun axe paddle bag flag paper fish), ic - цвет предмета */
   function man(o) {
     return memo('a2m' + JSON.stringify(o), () => {
       const [c, x] = cv(11, 16), X = 5, B = 15, sk = o.sk || SK[0], co = o.c || '#4a3a2a', lg = o.l || sh(co, .6), hc = o.hc || '#1e1a16';
@@ -259,16 +259,16 @@ const ART2 = (() => {
   /* ================= ПОРТРЕТЫ ================= */
   /* Лексика спецификации портрета (ART.POR[k]):
      sk кожа (SK[0..3]), hair цвет, hs причёска (short part curly center long native tied bun bald recede crop),
-     beard цвет, bs форма (full spade long short chin goatee), mous усы (1, 2 — моржовые), side бакенбарды (1, 2 — пышные),
+     beard цвет, bs форма (full spade long short chin goatee), mous усы (1, 2 - моржовые), side бакенбарды (1, 2 - пышные),
      age 0..3, fw/fh полуширина/полувысота лица, nose 0..2, jaw 0..2, eye цвет радужки,
      coat одежда (navy court civil frock jacket kaftan parka kamleika birdparka blanket otter hide furparka pea shirt flannel
        tunic leather cassock dress whitecoat uniform capote creole), col основной цвет, col2 второй (жилет, кайма, отвороты), col3,
      hat (bicorne navycap peaked navcap cap kepka kerchief kamilavka skufia klobuk fur papakha kepi bentwood bentcone spruceroot
        hood headband top round bowler slouch budenovka), hc цвет убора, hc2, rings (кольца на шляпе),
      ep эполеты 0..3, ord ордена 0..3 (Анна, Владимир, Станислав), star звезда, sash лента (цвет или 'mex'), neckOrd орден на шее,
-     medal ('silver' — медаль тойона, 'gold' — купеческая), cross ('silver' 'gold' 'wood' 'panagia'), beads цвет бус, dent — дентали,
+     medal ('silver' - медаль тойона, 'gold' - купеческая), cross ('silver' 'gold' 'wood' 'panagia'), beads цвет бус, dent - дентали,
      copper, watch, glasses ('round' 'pince'), pipe, cig, papers, redbow, razg, pogony, belt, tie (цвет галстука), cravat, fem, bg,
-     emblem ('eagle') — вместо лица */
+     emblem ('eagle') - вместо лица */
   const SK = ['#f0c8a0', '#d8a47c', '#b47e56', '#8e5c3c'];
   const HR = { blk: '#16120e', dkb: '#34261a', brn: '#6a4426', lbr: '#a07a4c', red: '#8a4422', gry: '#8c8a86', wht: '#dcdcd6' };
   const BGS = ['#4a5a6a', '#3a5a58', '#5a4a5a', '#6a5e48', '#3e4a3e', '#5a3e3e', '#4a4e62', '#626a5a'];
@@ -471,7 +471,7 @@ const ART2 = (() => {
     }
   }
   const HW = y => { const j = y - 43; return j < 0 ? 0 : Math.min(27, RD(11 + 16 * Math.sqrt(Math.min(1, j / 10)))); };
-  /* V-вырез: от шеи до top+depth; inner — что под одеждой */
+  /* V-вырез: от шеи до top+depth; inner - что под одеждой */
   function vneck(x, col, inner, depth = 13, w0 = 5, lapel = true, top = 43) {
     for (let j = 0; j < depth; j++) {
       const y = top - 2 + j, v = Math.max(0, RD(w0 - j * (w0 + .6) / depth)), lw = Math.max(1, 4 - (j >> 2));
@@ -819,7 +819,7 @@ const ART2 = (() => {
       if (s.glasses === 'round') { R(x, L - 3, ey, 2, 1, gc); R(x, Rt + 5, ey, 2, 1, gc); } else { for (let j = 0; j < 8; j++) P(x, Rt + 5 + (j >> 2), ey + 2 + j, '#2a2a2a'); }
     }
   }
-  /* головные уборы: ph 'back' — то, что за головой; 'front' — поверх */
+  /* головные уборы: ph 'back' - то, что за головой; 'front' - поверх */
   function bpHat(x, s, cx, cy, frame, ph) {
     const hc = s.hc || '#1a1a1a', hd = sh(hc, .72), hl = mix(hc, '#ffffff', .25), K0 = '#141414', fw = s.fw || 9, fh = s.fh || 11, top = cy - fh;
     const hat = s.hat;
@@ -1004,7 +1004,7 @@ const ART2 = (() => {
     }
     if (s.papers && ges !== 'heart') { R(x, 39, 54, 11, 15, '#e8e4d8'); R(x, 39, 54, 11, 1, '#f8f8f0'); for (let y = 57; y < 68; y += 2) R(x, 41, y, 7 - (y % 4 === 1 ? 3 : 0), 1, '#5a5a5a'); R(x, 41, 55, 6, 1, '#1a1a1a'); R(x, 49, 54, 1, 15, '#b8b4a8'); }
   }
-  /* эмблема вместо лица (Государь — двуглавый орёл на красном) */
+  /* эмблема вместо лица (Государь - двуглавый орёл на красном) */
   function bpEmblem(x, W, H, frame) {
     R(x, 2, 2, W - 4, H - 4, '#a01c1c'); for (let j = 2; j < H - 2; j += 2) R(x, 2, j, W - 4, 1, '#941818');
     box(x, 2, 2, W - 4, H - 4, K.gold); box(x, 4, 4, W - 8, H - 8, K.goldD);
@@ -1045,7 +1045,7 @@ const ART2 = (() => {
     R(x, 0, 0, W, H, bg); glow(x, W * .5, H * .38, RD(W * .42), RD(H * .4), mix(bg, '#ffffff', .12)); ell(x, W * .5, H * .36, RD(W * .3), RD(H * .3), mix(bg, '#ffffff', .1));
     dith(x, 0, RD(H * .72), W, H - RD(H * .72), sh(bg, .8)); R(x, 0, 0, W, 1, sh(bg, 1.2));
   }
-  /* малый портрет 40×48 — кадр крупного (лицо и плечи) на фоне с рамкой */
+  /* малый портрет 40×48 - кадр крупного (лицо и плечи) на фоне с рамкой */
   function portrait(k) {
     return memo('a2p|' + k, () => {
       const s = ART.POR[k] || POR.prikaz, [c, x] = cv(40, 48);
@@ -1212,7 +1212,7 @@ const ART2 = (() => {
     for (let y = y0 + 3, s = 3; y < H; s += 1, y += s) for (let i = 0; i < W; i += 9) if (hash(i, y) < .35) R(x, i, y, 4 + RD(hash(i, y, 2) * 6), 1, sh(c, .7));
     R(x, 0, y0, W, 1, sh(c, .5));
   }
-  /* пламя очага; f — кадр */
+  /* пламя очага; f - кадр */
   function fire(x, cx, by, w, h, f) {
     const fr = (f >> 1) & 7;
     for (let i = -w; i <= w; i++) {
@@ -1560,7 +1560,7 @@ const ART2 = (() => {
       for (const px of [gx, gx + 24, gx + 48]) { R(x, px, 28, 6, 5, '#1a120a'); R(x, px + 1, 30, 3, 1, '#2a2a2a'); }
       R(x, gx + 16, 56, 24, 32, '#1a120a'); R(x, gx + 12, 52, 32, 4, '#5a3a20');
       R(x, gx + 4, 56, 12, 32, '#6a4a2a'); R(x, gx + 40, 56, 12, 32, '#6a4a2a'); for (const dx of [gx + 4, gx + 40]) { R(x, dx, 62, 12, 1, '#3a2a1a'); R(x, dx, 80, 12, 1, '#3a2a1a'); }
-      // внутри — крыши города
+      // внутри - крыши города
       izba(x, gx + 18, 82, 20, 8, { roof: K.tesD, rh: 4, lit: 0 });
       // берег, рынок
       bands(x, 0, 88, W, H - 88, ['#6a6050', '#7a6e5a', '#847862']); for (let i = 0; i < 300; i++) P(x, hash(i, 31) * W, 88 + hash(i, 32) * (H - 88), hash(i, 33) < .5 ? '#5a5040' : '#948a74');
@@ -1763,7 +1763,7 @@ const ART2 = (() => {
   const AUD_KINDS = Object.keys(ABG);
 
   /* ================= ДОМ ПРАВИТЕЛЯ НА КЕКУРЕ ================= */
-  /* части рисуются в единицах z (3 — большая сцена, 2 — средняя, 1 — малая и значки) */
+  /* части рисуются в единицах z (3 - большая сцена, 2 - средняя, 1 - малая и значки) */
   const MST = {
     log:    { wall: '#9a7448', up: '#9a7448', trim: '#d0b080', shut: '#5a3a20', door: '#4a2e18', roof: '#77705f', roofD: '#4e4840', base: '#5a5048', acc: '#a82820' },
     empire: { wall: '#e2c25e', up: '#e2c25e', trim: '#f6f2e8', shut: '#4a6a5a', door: '#5a3a1a', roof: '#4c7c64', roofD: '#2e5a46', base: '#cac2b2', acc: '#f8f4ec' },
@@ -1818,7 +1818,7 @@ const ART2 = (() => {
     if (st === 'log' && z > 1) { R(x, X + RD(rh * ins * .9) - ov, top - rh - 1, w + 2 * ov - 2 * RD(rh * ins * .9), 1, S.roofD); }
     return top - rh;
   }
-  /* корпус: X левый край, by низ, w ширина, nf этажей, fh высота этажа; o.door, o.tall (высокие окна), o.nw — окон на этаж */
+  /* корпус: X левый край, by низ, w ширина, nf этажей, fh высота этажа; o.door, o.tall (высокие окна), o.nw - окон на этаж */
   function body(c, X, by, w, nf, fh, st, o = {}) {
     const { x, z } = c, S = MST[st], h = nf * fh, top = by - h;
     for (let f = 0; f < nf; f++) wallS(c, X, by - (f + 1) * fh, w, fh, st, f);
@@ -1895,7 +1895,7 @@ const ART2 = (() => {
     if (st === 'merch' || st === 'log') chimney(c, X + (side === 'L' ? 2 * z : w - 3 * z), b.top - z, st);
     return pk;
   }
-  /* библиотека и кунсткамера: длинный корпус, на 3-м уровне — ярусная башенка с армиллярной сферой */
+  /* библиотека и кунсткамера: длинный корпус, на 3-м уровне - ярусная башенка с армиллярной сферой */
   function galleryPart(c, X, by, p) {
     const { x, z } = c, L = p.lvl, st = stOf(p), S = MST[st];
     const w = SZ.gallery[L] * z, fh = 5 * z + (L >= 2 ? z : 0);
@@ -1966,7 +1966,7 @@ const ART2 = (() => {
     bands(x, X, Y, w, h, cols); const n = RD(w * h / 200);
     for (let i = 0; i < n; i++) { const yy = Y + 1 + RD(hash(i, seed) * (h - 2)), d = (yy - Y) / h, xx = X + RD(hash(i, seed + 1) * w); R(x, xx, yy, 2 + RD(d * 5), 1, d < .25 ? mix(K.seaL, K.foam, .4) : mix(K.seaL, cols[cols.length - 1], .35 + d * .4)); }
   }
-  /* пристань правителя у подножия скалы: Xr — правый край (низ лестницы), Y — настил */
+  /* пристань правителя у подножия скалы: Xr - правый край (низ лестницы), Y - настил */
   function pierPart(c, Xr, Y, p) {
     const { x, z } = c, L = p.lvl, st = stOf(p), len = [10, 14, 18, 22][L] * z, X = Xr - len, wood = st === 'constr' ? '#8a8880' : '#8a6a44';
     for (let i = 0; i < len; i += 3 * z) R(x, X + i, Y, Math.max(1, z - 1), 3 * z, '#3a2a1a');
@@ -2213,7 +2213,7 @@ const ART2 = (() => {
     if (era === 4) { R(x, 5, 5, W - 10, H - 10, '#4a5a4a'); box(x, 5, 5, W - 10, H - 10, '#c87a4a'); }
     box(x, 0, 0, W, H, sh(B, .5)); R(x, 1, 1, W - 2, 1, mix(B, '#ffffff', .15));
   }
-  /* предметы на столе (вид сверху), X Y — левый верхний угол */
+  /* предметы на столе (вид сверху), X Y - левый верхний угол */
   const DESK = {
     candle(x, X, Y, f = 0) { ell(x, X + 4, Y + 4, 4, 4, K.brassD); ell(x, X + 4, Y + 4, 3, 3, K.brass); ell(x, X + 4, Y + 4, 2, 2, '#f0ead8'); P(x, X + 4, Y + 4, '#2a2a2a'); flame(x, X + 4, Y + 2, f); },
     ink(x, X, Y) { R(x, X, Y, 6, 6, '#1a1a22'); R(x, X + 1, Y + 1, 4, 4, '#2a2a3a'); P(x, X + 1, Y + 1, '#6a6a8a'); line(x, X + 4, Y + 2, X + 14, Y - 8, '#f0f0e8'); line(x, X + 12, Y - 6, X + 15, Y - 9, '#d0d0c8'); P(x, X + 4, Y + 2, '#1a1a22'); },
@@ -2343,7 +2343,7 @@ const ART2 = (() => {
       sp.window = [wX - 4, wY - 4, wW + 8, wH + 8];
       // часы или печь между портретами и окном
       if (era <= 3) clockCase(x, RD(LW * .54), 16, '#5a3418'); else { R(x, RD(LW * .54) - 5, 14, 11, 11, '#2a2a2a'); ell(x, RD(LW * .54), 19, 4, 4, '#f0ece0'); }
-      // изразцовая печь справа (эпохи 1–4), у других — железная
+      // изразцовая печь справа (эпохи 1-4), у других - железная
       const sX = LW - 26;
       if (era >= 1 && era <= 4) { R(x, sX, 8, 24, fy - 8, '#ece6d8'); for (let j = 12; j < fy - 4; j += 8) for (let i = sX + 2; i < sX + 24; i += 8) { box(x, i, j, 8, 8, '#c8d0d8'); P(x, i + 4, j + 4, era === 3 ? '#8a2a2a' : '#3a5a9a'); } R(x, sX - 2, 6, 28, 3, '#d8d0c0'); }
       else { R(x, sX + 4, fy - 30, 16, 30, '#2a2a2e'); R(x, sX + 4, fy - 30, 16, 2, '#4a4a50'); R(x, sX + 10, 6, 4, fy - 36, '#2a2a2e'); R(x, sX + 7, fy - 18, 10, 8, '#1a0e08'); }
@@ -2420,7 +2420,7 @@ const ART2 = (() => {
   };
   function letter(kind = 'letter') { return memo('a2lt' + kind, () => { const [c, x] = cv(16, 12); (LET[kind] || LET.letter)(x); return outline(c, 'rgba(20,10,2,.55)'); }); }
 
-  /* ================= СУРГУЧ С ЛЕНТОЙ 30×34 (оттиск — двуглавый орёл) ================= */
+  /* ================= СУРГУЧ С ЛЕНТОЙ 30×34 (оттиск - двуглавый орёл) ================= */
   function waxSeal(col = '#b02018') {
     return memo('a2wx' + col, () => {
       const [c, x] = cv(30, 34), rb = mix(col, '#f0e8d0', .45), rbd = sh(rb, .72);
@@ -2493,7 +2493,7 @@ const ART2 = (() => {
       return c;
     });
   }
-  /* две двухлючные байдарки с гребцами 14×6; f — взмах вёсел */
+  /* две двухлючные байдарки с гребцами 14×6; f - взмах вёсел */
   function baidarka(f = 0) {
     const k = ((f | 0) % 4 + 4) % 4;
     return memo('a2bd' + k, () => {
