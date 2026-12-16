@@ -5,7 +5,7 @@
 /* ---------- промысел ---------- */
 function huntK() { return clamp(1 + (G.mods.hunt || 0) + (G.st.tools > 0 ? .1 : 0) + (G.fac.prom >= 70 ? .1 : G.fac.prom < 25 ? -.1 : 0) + (G.fac.toy < 25 ? -.15 : 0), .4, 1.6); }
 const stockWord = S => (S >= 70 ? 'много' : S >= 40 ? 'хватает' : S >= 15 ? 'мало' : 'почти нет');
-function stockArrow(k) { const g = G.gr[k], n = huntersAt(k).length, r = k === 'pri' ? .15 : .2, grow = r * g.S * (1 - g.S / 100), take = g.cl > G.year ? 0 : k === 'pri' ? sealTake(g.S).h : n * 6 * g.S / 100 * huntK() * (1 + (G.mods.depl || 0)), d = grow - take; return d > 1 ? '▲' : d < -4 ? '▼▼' : d < -.5 ? '▼' : '—'; }
+function stockArrow(k) { const g = G.gr[k], n = huntersAt(k).length, r = k === 'pri' ? .15 : .2, grow = r * g.S * (1 - g.S / 100), take = g.cl > G.year ? 0 : k === 'pri' ? sealTake(g.S).h : n * 6 * g.S / 100 * huntK() * (1 + (G.mods.depl || 0)), d = grow - take; return d > 1 ? '▲' : d < -4 ? '▼▼' : d < -.5 ? '▼' : '-'; }
 const huntersAt = k => G.units.filter(u => u.o === 'P' && u.t === 'baid' && u.loc === 'map' && !u.on && MAP.gr[idx(u.x, u.y)] === k);
 function sealTake(S) { const m = G.sealMode; const h = m === 'stop' ? 0 : 8 * S / 100 * (m === 'bach' ? .6 : 1) * (1 + (G.mods.seal || 0)); return { h, depl: m === 'bach' ? h * .5 : h }; }
 function huntYear(rep) {
@@ -16,7 +16,7 @@ function huntYear(rep) {
     const gr = G.gr[g];
     if (gr.cl > G.year) { u.last = 'угодье закрыто'; continue; }
     let h = 6 * gr.S / 100 * k;
-    // воды тлингитов без права промысла — стычки
+    // воды тлингитов без права промысла - стычки
     const owner = g === 'sit' ? 'tl_sitka' : g === 'yak' ? 'tl_yakutat' : null;
     if (owner && G.pw[owner].act && !G.pw[owner].ag.pravo && G.pw[owner].rel < 60 && rnd() < .3 * (1 + (G.mods.raid || 0))) {
       relAdd(owner, -5); h *= .5; const nmz = deathNames(1 + Math.floor(rnd() * 2), 'в стычке');
@@ -25,7 +25,7 @@ function huntYear(rep) {
     let pelts = Math.round(4 * h * (owner && G.pw[owner].ag.pravo ? .85 : 1));
     gr.S = Math.max(0, gr.S - h * (1 + (G.mods.depl || 0)));
     G.st.otter += pelts; gr.last = (gr.last || 0) + pelts; u.last = `${pelts} шкур`;
-    L.push(`${u.nm || 'партия'} вернулась с угодья «${DATA.GROUNDS[g].n}»: ${pelts} ${plural(pelts, 'шкура', 'шкуры', 'шкур')}`);
+    L.push(`${u.nm || 'партия'} вернулась с угодья "${DATA.GROUNDS[g].n}": ${pelts} ${plural(pelts, 'шкура', 'шкуры', 'шкур')}`);
     // разнарядка забирает мужчин от заготовки пищи на зиму
     const dr = G.laws.draft || 'quota', wl = dr === 'quota' ? -3 : dr === 'amanat' ? -2 : dr === 'hire' ? 1 : 0;
     const inn = g === 'kod' || g === 'ken' ? 'sugpiaq' : 'unangan'; if (G.pw[inn]) G.pw[inn].wel = clamp(G.pw[inn].wel + wl, 0, 100);
@@ -205,7 +205,7 @@ function endYear() {
     forestRegrow(C);
     const risk = G.year < 1802 ? 0 : Math.min(.15, fireRisk(C) * .0035 * (1 + (G.mods.fire || 0)));
     if (rnd() < risk && !G.yr.fire) { const f = cityFire(s, C); if (f) { G.yr.fire = f; G.flags.bigfire = G.flags.bigfire || (f.n >= 3 ? G.year : 0); removePop(f.dead); } }
-    const st = stageCheck(s, C); if (st) { news(`${s.n} растёт: теперь это ${st.toLowerCase()}. Землемер разметил новые участки под застройку.`); G.log.push(`${G.year}: ${s.n} — ${st.toLowerCase()}`); }
+    const st = stageCheck(s, C); if (st) { news(`${s.n} растёт: теперь это ${st.toLowerCase()}. Землемер разметил новые участки под застройку.`); G.log.push(`${G.year}: ${s.n} - ${st.toLowerCase()}`); }
   }
   // побеги промышленников
   if (G.order < 40) { const n = Math.round((2 + rnd() * 3) * (1 + (G.mods.escape || 0))); if (n > 0) { removePop(n); G.stat.fled += n; news(`${nm('prom', G.year * 7)} с товарищами ушёл к бостонцам на первом же шкиперском судне. Недосчитались ${cnt(n, 'человека', 'человек', 'человек')}.`); } }

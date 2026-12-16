@@ -86,13 +86,13 @@ const inArea = (C, x, y) => x >= C.area[0] && y >= C.area[1] && x <= C.area[2] &
 function occ(C) { const o = new Array(C.W * C.H).fill(null); for (const b of C.bl) { const d = BL[b.t]; for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) o[(b.y + j) * C.W + b.x + i] = b; } return o; }
 function adjCells(C, x, y, w, h) { const L = []; for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) { if (j >= 0 && j < h && i >= 0 && i < w) continue; if ((j === -1 || j === h) && (i === -1 || i === w)) continue; L.push([x + i, y + j]); } return L; }
 function bNear(C, b, test) { const d = BL[b.t], O = occ(C), out = new Set(); for (const [a, c] of adjCells(C, b.x, b.y, d.w, d.h)) { const q = O[c * C.W + a]; if (q && q !== b && test(q)) out.add(q); } return [...out]; }
-/* можно ли поставить здание: '' — можно, иначе причина словами */
+/* можно ли поставить здание: '' - можно, иначе причина словами */
 function canPlace(s, C, t, x, y, O) {
   const d = BL[t]; O = O || occ(C);
   if (d.fixed) return 'Это здание не строят';
-  if (d.only === 'kodiak' && !(C.kodiak || C.ross)) return 'Скотный двор — только на Кадьяке и в Россе';
-  if (d.only === 'kenai' && !C.kenai) return 'Угольная копь — только на Кенае';
-  if (d.only === 'ross' && !C.ross) return 'Пашня — только в Россе';
+  if (d.only === 'kodiak' && !(C.kodiak || C.ross)) return 'Скотный двор - только на Кадьяке и в Россе';
+  if (d.only === 'kenai' && !C.kenai) return 'Угольная копь - только на Кенае';
+  if (d.only === 'ross' && !C.ross) return 'Пашня - только в Россе';
   if (C.ross && !['izba', 'pashnya', 'skot', 'church', 'blok', 'pristan', 'verf', 'banya', 'sklad', 'ogorod', 'lesop'].includes(t)) return 'В Россе этого не построить';
   for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) {
     const a = x + i, b = y + j, k = cellAt(C, a, b);
@@ -102,9 +102,9 @@ function canPlace(s, C, t, x, y, O) {
     if (k === 'W' || k === 'K') return 'Здесь вода';
     if (k === 'T') return 'Это земля колошенского селения';
     if (k === 'M' && !G.flags.drain) return 'Болото: строить нельзя, пока не осушено';
-    if (k === 'R' && !(t === 'batar' || t === 'dom')) return 'На скале Кекур — только дом правителя и батарея';
+    if (k === 'R' && !(t === 'batar' || t === 'dom')) return 'На скале Кекур - только дом правителя и батарея';
     if (d.land === 'L' && !['L', 'C', 'B', 'S'].includes(k)) return 'Нужен луг';
-    if (d.land === 'RB' && !['R', 'B'].includes(k)) return 'Батарея — на скале или на берегу';
+    if (d.land === 'RB' && !['R', 'B'].includes(k)) return 'Батарея - на скале или на берегу';
   }
   if (d.water) {
     const adj = adjCells(C, x, y, d.w, d.h).map(([a, b]) => cellAt(C, a, b));
@@ -180,7 +180,7 @@ function tierAllowed(lvl) {
   if (lvl === 3) { if (G.year < 1821) return false; if (G.laws.creole === 'simple' && G.year < 1844) return false; if (!colonyHas('kontora')) return false; }
   return true;
 }
-const tierWhy = lvl => { const T0 = DATA.TIERS[lvl]; if (T0.from && G.year < T0.from) return `с ${T0.from} года`; if (lvl === 3) { if (G.year < 1821) return 'креолы-служащие — после устава 1821 года'; if (G.laws.creole === 'simple' && G.year < 1844) return 'указ: креолы — простые работники (до 1844)'; if (!colonyHas('kontora')) return 'нужна контора'; } return ''; };
+const tierWhy = lvl => { const T0 = DATA.TIERS[lvl]; if (T0.from && G.year < T0.from) return `с ${T0.from} года`; if (lvl === 3) { if (G.year < 1821) return 'креолы-служащие - после устава 1821 года'; if (G.laws.creole === 'simple' && G.year < 1844) return 'указ: креолы - простые работники (до 1844)'; if (!colonyHas('kontora')) return 'нужна контора'; } return ''; };
 function colonyHas(t) { for (const s of playerSetts()) { const C = G.C[s.id]; if (C && C.bl.some(b => b.t === t && bOk(C, b))) return true; } return false; }
 function colonyCount(t) { let n = 0; for (const s of playerSetts()) { const C = G.C[s.id]; if (C) n += C.bl.filter(b => b.t === t).length; } return n; }
 
@@ -226,7 +226,7 @@ function cityProd(s, C, rep) {
   if (L.length) rep.push({ n: s.n, L });
 }
 function forestNear(C, b, r) { for (let y = b.y - r; y <= b.y + r; y++) for (let x = b.x - r; x <= b.x + r; x++) if (cellAt(C, x, y) === 'F') return true; return false; }
-/* лавка: доход по ярусам × наценка; без товара — пустая полка, платят как промышленники */
+/* лавка: доход по ярусам × наценка; без товара - пустая полка, платят как промышленники */
 function cityShop(s, C) {
   const shops = C.bl.filter(b => b.t === 'lavka' && bOk(C, b)); if (!shops.length) return 0;
   const mk = 1 + (G.mods.shop || 0);
@@ -369,7 +369,7 @@ function repair(s, C, b) { const c = bCost(b.t, b.lvl, C), h = { r: Math.round(c
 function cutForest(C, x, y) { const k = y * C.W + x; if (C.cells[k] !== 'F') return 'Здесь нет леса'; if (!inArea(C, x, y)) return 'Участок ещё не открыт'; if (!spend(5, 'Рубка леса')) return poorTxt(5); C.cells[k] = 'C'; C.cut = C.cut || {}; C.cut[k] = G.year; G.st.log += 10; return ''; }
 /* лес восстанавливается за 20 лет, если не трогать */
 function forestRegrow(C) { if (!C.cut) return; const O = occ(C); for (const k in C.cut) if (G.year - C.cut[k] >= 20 && !O[k] && C.cells[k] === 'C') { C.cells[k] = 'F'; delete C.cut[k]; } }
-/* сдвиг прогноза от постройки: «Баня: −3 в год, нужды 8 домов закрыты» */
+/* сдвиг прогноза от постройки: "Баня: −3 в год, нужды 8 домов закрыты" */
 function buildDelta(s, C, t, x, y) {
   const d = BL[t], b = { t, x, y, lvl: 1 }, L = [];
   const good = tx => L.push({ t: tx }), bad = tx => L.push({ t: tx, bad: 1 });
@@ -382,6 +382,6 @@ function buildDelta(s, C, t, x, y) {
   if (d.dirty && near.some(q => q.t === 'izba')) bad('Рядом жильё: от дыма и вони люди начнут хворать.');
   if (t === 'izba' && near.some(q => BL[q.t].dirty)) bad('Рядом коптильня: жильцы будут хворать.');
   if (t === 'lesop' && adjCells(C, x, y, 1, 1).some(([a, c]) => cellAt(C, a, c) === 'K')) good('У ручья: колесо крутится бойчее.');
-  if (!STONE[t] && near.some(q => !isStone(q) && q.t !== 'dom')) bad('Дерево вплотную к дереву: загорится одно — займётся и соседнее.');
+  if (!STONE[t] && near.some(q => !isStone(q) && q.t !== 'dom')) bad('Дерево вплотную к дереву: загорится одно - займётся и соседнее.');
   return L;
 }

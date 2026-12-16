@@ -37,11 +37,11 @@ function auditResult(kind) {
   const lie = G.lie || 0; G.lie = 0;
   if (kind === 'truth') { if (G.order >= 50 && G.trust >= 45) { trustAdd(20); manorGrant('audit'); return 'Ревизоры облазили склады, перечли книги, поговорили с людьми и уехали довольными. В Петербурге о вас теперь говорят с уважением.'; } trustAdd(-10); return 'Ревизоры записали всё как есть, и дурное тоже. В Петербурге поморщатся, зато прятать вам больше нечего.'; }
   if (kind === 'show') { if (lie > 0 || rnd() < .4 || G.flags.extraMarks || G.flags.doubleGame) { trustAdd(-30); G.flags.auditBad = G.year; return 'Обман вскрылся: ревизоры нашли и приписки, и лишние марки. Теперь каждому вашему слову в Петербурге верят вполовину.'; } trustAdd(10); return 'Ревизоры увидели то, что им показали, и уехали довольными.'; }
-  if (kind === 'complain') { G.saleW = (G.saleW || 0) + 2; return 'Ревизоры обещали помощь: пятьсот рублей и корабль с хлебом. Но в их отчёте теперь стоят слова «колония убыточна», и читать их будут не только друзья.'; }
-  if (kind === 'toyons') { G.flags.auditToyons = G.year; return 'Ревизоры слушали тойонов. Злоупотребления приказчиков попали в отчёт, а права жителей — в проект устава.'; }
+  if (kind === 'complain') { G.saleW = (G.saleW || 0) + 2; return 'Ревизоры обещали помощь: пятьсот рублей и корабль с хлебом. Но в их отчёте теперь стоят слова "колония убыточна", и читать их будут не только друзья.'; }
+  if (kind === 'toyons') { G.flags.auditToyons = G.year; return 'Ревизоры слушали тойонов. Злоупотребления приказчиков попали в отчёт, а права жителей - в проект устава.'; }
   return '';
 }
-/* шкала «Вопрос о продаже»: гири на двух чашах, видно с 1856 года */
+/* шкала "Вопрос о продаже": гири на двух чашах, видно с 1856 года */
 function saleScale() {
   const F = [], A = [];
   F.push(['Доводы великого князя и посланника', 3]);
@@ -83,28 +83,28 @@ const SP = {
   pox_vax: () => epidemic(.08, .02, 'Прививали всех, кто согласился'), pox_toyon: () => epidemic(.1, .02, 'Прививали через тойонов и старейшин'), pox_close: () => { G.flags.torgClosed = G.year + 2; return epidemic(.2, .005, 'Ворота заперты'); }, pox_god: () => { const t = epidemic(.3, .08, 'Никто не помог'); for (const u of G.units.filter(u => u.o === 'P' && u.t === 'baid')) if (rnd() < .33) killUnit(u); return t + ' Промысловые партии растаяли на треть.'; },
   ross_found: () => { makeRoss(); return 'Иван Кусков ставит крепость Росс на калифорнийском берегу.'; }, ross_no: () => { },
   ross_sell: () => { dropRoss(); G.rossPay = { left: 4, v: 150 }; return 'Росс продан Саттеру: 600 рублей в рассрочку на четыре года.'; }, ross_keep: () => { G.flags.rossKeep = 1; }, ross_mexico: () => { dropRoss(); G.flags.cal = 1; G.flags.rossPost = 1; }, ross_pomo: () => { dropRoss(); relAdd('pomo', 20); },
-  interior_redoubts: () => { newPost('Михайловский редут (Нортон)', 16, 9, 'red'); newPost('Нулато', 23, 5, 'odn'); return 'На заливе Нортон ставят Михайловский редут, на Юконе — одиночку Нулато.'; },
+  interior_redoubts: () => { newPost('Михайловский редут (Нортон)', 16, 9, 'red'); newPost('Нулато', 23, 5, 'odn'); return 'На заливе Нортон ставят Михайловский редут, на Юконе - одиночку Нулато.'; },
   interior_zagoskin: () => { schedEv('zagoskin_back', 2); G.flags.zagoskin = G.year; return 'Лейтенант Загоскин ушёл вверх по Юкону. Ждите через два года.'; },
   interior_middle: () => { addMod('furTrade', .15, 'торг через посредников'); }, interior_coast: () => { },
   zagoskin_back: () => { for (let y = 0; y < 20; y++) for (let x = 10; x < 50; x++) if (MAP.ter[idx(x, y)]) G.seen[idx(x, y)] = 1; for (const k of ['koyukon', 'yupik', 'atna', 'inupiat']) G.pw[k].met = 1; G.legacy += 5; trustAdd(5, ['navy']); return 'Загоскин вернулся: Юкон и Кускоквим на карте, народы внутренних земель описаны.'; },
   charter_mono: () => charterVote(-15), charter_duty: () => charterVote(20), charter_open: () => charterVote(0), charter_rights: () => charterVote(5),
-  new_ice: () => { G.flags.ice = G.year; (G.unl = G.unl || {}).lednik = 1; }, new_coal: () => { G.flags.coal = G.year; }, new_gold: () => { if (rnd() < .5) { G.flags.goldEarly = G.year; return 'Дорошин нашёл крупицы золота на Кенае. Немного — но слухи пойдут.'; } return 'Дорошин вернулся без золота: только песок и комары.'; }, new_focus: () => { },
+  new_ice: () => { G.flags.ice = G.year; (G.unl = G.unl || {}).lednik = 1; }, new_coal: () => { G.flags.coal = G.year; }, new_gold: () => { if (rnd() < .5) { G.flags.goldEarly = G.year; return 'Дорошин нашёл крупицы золота на Кенае. Немного - но слухи пойдут.'; } return 'Дорошин вернулся без золота: только песок и комары.'; }, new_focus: () => { },
   audit_truth: () => auditResult('truth'), audit_show: () => auditResult('show'), audit_complain: () => auditResult('complain'), audit_toyons: () => auditResult('toyons'),
   sale_submit: () => { G.endReq = 'sold'; G.flags.sold = G.year; G.saleRes = { sold: true, y: G.year }; return 'Решение принято: колонию продадут Соединённым Штатам.'; },
   sale_prove: () => { G.audit5 = G.year + 5; return saleDecide(3, { K: 1, D: 1 }); }, sale_sejm: () => saleDecide(4, { Z: 2 }), sale_treaty: () => saleDecide(4, { S: 2 }), sale_porto: () => saleDecide(4, { V: 2 }),
   gold_crown: () => { G.goldMode = 'crown'; }, gold_claims: () => { G.goldMode = 'claims'; G.flags.star = 1; }, gold_company: () => { G.goldMode = 'company'; }, gold_natives: () => { G.goldMode = 'natives'; },
   feb_provisional: () => { G.flags.febProv = 1; }, feb_committee: () => { G.flags.febComm = 1; }, feb_soviet: () => { G.flags.soviet = 1; }, feb_wait: () => { G.flags.febWait = 1; addMod('orderY', -3, 'ждём Учредительного собрания'); },
   oct_soviet: () => { G.endKey = 'soviet'; G.flags.soviet = 1; G.govTitleK = 'R'; addPath('R', 4, 'Октябрь'); }, oct_white: () => { G.endKey = 'white'; }, oct_auto: () => { G.endKey = 'dominion'; G.govTitleK = 'Z'; }, oct_free: () => { G.endKey = 'freecity'; G.govTitleK = 'V'; }, oct_natives: () => { G.endKey = 'autonomy'; G.govTitleK = 'S'; }, oct_us: () => { G.endKey = 'usterr'; },
-  cap_sitka: () => { moveCapital('sitka'); return 'Столица переезжает на Ситху: Ново-Архангельск растёт на камне над гаванью.'; }, cap_kodiak: () => { newPost('Михайловский редут', 62, 29, 'red'); return 'Столица остаётся на Кадьяке; у Ситхи — только редут.'; }, cap_two: () => { moveCapital('two'); G.flags.twoCaps = 1; return 'Две столицы: военная на Ситхе и хозяйственная на Кадьяке.'; },
+  cap_sitka: () => { moveCapital('sitka'); return 'Столица переезжает на Ситху: Ново-Архангельск растёт на камне над гаванью.'; }, cap_kodiak: () => { newPost('Михайловский редут', 62, 29, 'red'); return 'Столица остаётся на Кадьяке; у Ситхи - только редут.'; }, cap_two: () => { moveCapital('two'); G.flags.twoCaps = 1; return 'Две столицы: военная на Ситхе и хозяйственная на Кадьяке.'; },
   fire_stone: () => { G.flags.stoneTown = 1; addMod('fire', -.8, 'строить из камня'); (G.unl = G.unl || {}).kirp = 1; G.manorStyles = (G.manorStyles || []).concat('empire'); }, fire_brigade: () => { addMod('fire', -.5, 'пожарная команда'); (G.unl = G.unl || {}).pozhar = 1; }, fire_same: () => { },
-  ships_build: () => { G.flags.ownShips = 1; }, ships_buy: () => { }, ships_steam: () => { const s = capital(); const sp = shipSpot(s); mkUnit('steam', 'P', sp[0], sp[1], { nm: 'пароход «Николай I»' }); return 'Спущен на воду пароход «Николай I» — первый на тихоокеанском берегу Америки.'; },
-  reserve_hunt: () => { }, reserve_rotate: () => { const k = ['aleut', 'shum', 'kod', 'ken', 'yak', 'sit'].sort((a, b) => G.gr[a].S - G.gr[b].S)[0]; G.gr[k].cl = G.year + 3; G.flags.rotate = G.year; return `Первым заповедано угодье «${DATA.GROUNDS[k].n}» — на три лета.`; }, reserve_ban: () => { G.gr.sit.cl = G.year + 5; }, reserve_toyons: () => { G.flags.ownGrounds = 1; },
+  ships_build: () => { G.flags.ownShips = 1; }, ships_buy: () => { }, ships_steam: () => { const s = capital(); const sp = shipSpot(s); mkUnit('steam', 'P', sp[0], sp[1], { nm: 'пароход "Николай I"' }); return 'Спущен на воду пароход "Николай I" - первый на тихоокеанском берегу Америки.'; },
+  reserve_hunt: () => { }, reserve_rotate: () => { const k = ['aleut', 'shum', 'kod', 'ken', 'yak', 'sit'].sort((a, b) => G.gr[a].S - G.gr[b].S)[0]; G.gr[k].cl = G.year + 3; G.flags.rotate = G.year; return `Первым заповедано угодье "${DATA.GROUNDS[k].n}" - на три лета.`; }, reserve_ban: () => { G.gr.sit.cl = G.year + 5; }, reserve_toyons: () => { G.flags.ownGrounds = 1; },
   marks_markup: () => { G.flags.marks = 1; }, marks_spb: () => { G.flags.marks = 1; }, marks_silver: () => { }, marks_extra: () => { G.flags.extraMarks = G.year; G.yr.buildCut = 0; },
   // события
   redoubt_burn: () => { const s = G.setts.find(q => q.o === 'P' && q.n === 'Михайловский редут' && !q.dead); if (s) { s.k = 'ruin'; s.o = 'X'; delete G.C[s.id]; } deathNames(4, 'при штурме редута'); return 'Михайловский редут сгорел. На его месте пепелище.'; },
-  sitka_battle: () => { }, battle_storm: () => { G.pw.tl_sitka.rel = 10; G.stat.wars++; deathNames(3, 'при штурме'); moveCapital('sitka'); return 'Крепость тлингитов взята штурмом. Кикс.ади ушли через горы — и не забудут этого полвека.'; },
+  sitka_battle: () => { }, battle_storm: () => { G.pw.tl_sitka.rel = 10; G.stat.wars++; deathNames(3, 'при штурме'); moveCapital('sitka'); return 'Крепость тлингитов взята штурмом. Кикс.ади ушли через горы - и не забудут этого полвека.'; },
   battle_siege: () => { relSet('tl_sitka', 25); moveCapital('sitka'); return 'Осада кончилась ночным уходом Кикс.ади. Ново-Архангельск закладывают на Кекуре.'; },
-  battle_talk: () => { relSet('tl_sitka', 45); G.pw.tl_sitka.ag.amanat = G.year; moveCapital('sitka'); return 'Договорились: обмен аманатами, город — на камне, селение — у стен.'; },
+  battle_talk: () => { relSet('tl_sitka', 45); G.pw.tl_sitka.ag.amanat = G.year; moveCapital('sitka'); return 'Договорились: обмен аманатами, город - на камне, селение - у стен.'; },
   found_novoarch: () => { moveCapital('sitka'); }, famine_winter: () => { G.food = Math.max(0, G.food - 40); }, rezanov_juno: () => { G.flags.cal = G.flags.cal || G.year; G.food += 80; }, baranov_leaves: () => { }, baranov_dies: () => { G.flags.baranovDied = G.year; },
   napoleon: () => { G.yr.noShips = 1; G.noShipsTill = G.year + 2; }, shipwreck: () => { const sh = G.units.filter(u => u.o === 'P' && UT(u).ship && u.loc === 'map'); if (sh.length) { const u = pick(sh); killUnit(u); return `Погиб ${u.nm || UT(u).n.toLowerCase()}.`; } return ''; },
   city_fire: () => { const s = capital(), C = s && G.C[s.id]; if (C) { const f = cityFire(s, C); if (f) return `Сгорело: ${f.lost.join(', ')}.`; } return ''; },
@@ -162,7 +162,7 @@ function reportTone(t) {
   if (t === 'plea') { trustAdd(-3); if (G.year >= 1856) G.saleW = (G.saleW || 0) + 1; }
 }
 
-/* ---------- главные правители: смена раз в 5–10 лет, выбор из трёх ---------- */
+/* ---------- главные правители: смена раз в 5-10 лет, выбор из трёх ---------- */
 function genGov(kind, seed) {
   const traits = [pick(DATA.GTRAITS.filter(t => kind !== 'navy' || !['Торговец', 'Старожил'].includes(t)))];
   if (rnd() < .55) traits.push(pick(DATA.BTRAITS)); else { let t2 = pick(DATA.GTRAITS); if (t2 !== traits[0]) traits.push(t2); }
@@ -213,7 +213,7 @@ function angerLadder() {
   return out;
 }
 
-/* ---------- брожение 1905–1930 ---------- */
+/* ---------- брожение 1905-1930 ---------- */
 function brozhYear() {
   if (G.year < 1905 || !G.alt) return;
   const B = G.brozh, tp = tierPop();

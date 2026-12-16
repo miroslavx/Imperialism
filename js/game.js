@@ -1,5 +1,5 @@
 'use strict';
-/* Карта Русской Америки, отряды, бой, народы и годовой цикл. Экономика — одна формула документа 2:
+/* Карта Русской Америки, отряды, бой, народы и годовой цикл. Экономика - одна формула документа 2:
    Прибыль = Продажи + Лавка − Содержание; пайщикам 30% положительной прибыли. Ничего не покупается само. */
 const T = DATA.TER, U = DATA.UNITS, GD = DATA.GOODS, PW = DATA.PEOPLES, BL = DATA.BLD;
 const MW = 72, MH = 44;
@@ -18,7 +18,7 @@ const fmtN = v => { const s = String(Math.abs(Math.round(v))); return (v < 0 ? '
 let G = null;
 
 /* ================= КАРТА ================= */
-/* береговая линия в клетках: x — с запада на восток (Уналашка … пролив Диксон), y — с севера на юг */
+/* береговая линия в клетках: x - с запада на восток (Уналашка … пролив Диксон), y - с севера на юг */
 const LANDP = [
   [[5, 0], [3.5, 2.5], [3.8, 4], [5.5, 5.3], [8.5, 6.2], [11, 6], [13.5, 5.6], [15.5, 4.6], [16.6, 5.4], [17.2, 7], [16.8, 8.6], [15.6, 9.4], [14.2, 10.2], [13, 11], [11.6, 12.6], [10.2, 13.8], [9.3, 15.4], [9.6, 16.8], [10.8, 17.8], [12.6, 18.4], [14.4, 19], [15.6, 19.4], [16.6, 19.6], [16.4, 21], [15.2, 22.4], [14.2, 23.4], [16, 23.2], [18.4, 22.6], [20.6, 22.6], [22.4, 22.8], [23.4, 23.6], [24.4, 23.4], [25.8, 23.8], [26.2, 24.8], [25.2, 26.2], [23.8, 27.6], [22.2, 29.2], [20.6, 30.8], [19, 32.2], [17.4, 33.6], [15.8, 35], [14.4, 36.2], [13.6, 36.9], [14.6, 37.3], [16.4, 37.2], [18.2, 36.4], [20.2, 35.6], [22.2, 34.8], [24, 33.4], [25.6, 32], [27, 30.6], [28.4, 29], [29.4, 27.6], [29.8, 26.2], [30.4, 24.8], [30.8, 23.2], [31.6, 21.6], [32.6, 19.8], [34, 18.6], [35.4, 17.2], [36.6, 15.8], [37.6, 15.2], [38.4, 15.8], [37.6, 16.6], [36.6, 17.4], [36, 18.2], [35.4, 19.4], [34.6, 20.6], [34.2, 22], [34.6, 23], [35.8, 23.4], [37.4, 23.4], [38.8, 22.8], [40, 22], [40.6, 21.2], [40.8, 19.8], [40.4, 18.6], [41.4, 18], [42.6, 17.6], [44.2, 17.2], [45, 18], [45.4, 19.2], [46.4, 19.6], [47.6, 20.4], [49.6, 20.8], [51.8, 21.2], [53.6, 21.6], [55, 22], [55.8, 22.8], [57, 23.4], [58.4, 24.2], [59.6, 25.2], [60.6, 26], [61.4, 25.4], [62, 24], [62.2, 22.6], [62.8, 21.6], [63.4, 22.4], [63.6, 23.8], [64.2, 25], [64.8, 26.2], [65.6, 27.4], [66.4, 28.8], [67, 30.2], [67.8, 31.6], [68.6, 33], [69.4, 34.6], [70.2, 36], [71, 37.4], [72, 38.4], [72, 0]],
   [[30, 27.6], [31.4, 26.6], [32.6, 25.8], [33.8, 25.6], [34.8, 26.4], [35.2, 27.8], [34.8, 29.4], [34, 30.8], [32.8, 31.8], [31.4, 32], [30.2, 31], [29.6, 29.6]],
@@ -86,7 +86,7 @@ function genMap() {
   }
   for (const [x, y] of LAKES) ter[idx(x, y)] = 0;
   for (const [x, y] of VOLC) if (ter[idx(x, y)]) ter[idx(x, y)] = 9;
-  // места поселений — всегда суша
+  // места поселений - всегда суша
   const force = [];
   for (const k in PW) for (const v of PW[k].v) force.push([v[1], v[2]]);
   for (const s of SITES0) force.push([s[1], s[2]]);
@@ -157,7 +157,7 @@ function renderBase() {
     }
     x.putImageData(img, 0, 0);
   } catch (e) { /* без сглаживания */ }
-  // берег: прибой у суши и тёмная кромка, без «рамок»
+  // берег: прибой у суши и тёмная кромка, без "рамок"
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
     const X = tx * 16, Y = ty * 16, w = !land(tx, ty);
     for (const [dx, dy] of D4) {
@@ -271,11 +271,11 @@ function expedScan(u) { for (const s of G.setts) if (!s.dead && isNat(s.o) && ch
 function odds(a, d, tx, ty) {
   const ua = UT(a); let A = ua.a, D; const ml = [];
   const ter = MAP.ter[idx(tx, ty)], s = settAt(tx, ty);
-  if (a.vet) { A *= 1.5; ml.push('Атакующий — ветеран +50%'); }
+  if (a.vet) { A *= 1.5; ml.push('Атакующий - ветеран +50%'); }
   if (a.hp < 2) { A *= .5; ml.push('Атакующий ослаблен −50%'); }
   if (d) {
     const ud = UT(d); D = ud.d;
-    if (d.vet) { D *= 1.5; ml.push('Защитник — ветеран +50%'); }
+    if (d.vet) { D *= 1.5; ml.push('Защитник - ветеран +50%'); }
     if (d.hp < 2) { D *= .5; ml.push('Защитник ослаблен −50%'); }
     if (d.fort) { D *= 1.5; ml.push('Укреплён +50%'); }
     if (isNat(d.o) && MAP.own && MAP.own[idx(tx, ty)] === d.o) { D *= 1.25; ml.push('На своей земле +25%'); }
@@ -294,7 +294,7 @@ function odds(a, d, tx, ty) {
 function bestDef(list, a, tx, ty) { let b = null, bp = 2; for (const d of list) { if (UT(d).civ && list.some(o => !UT(o).civ)) continue; const p = odds(a, d, tx, ty).p; if (p < bp) { bp = p; b = d; } } return b; }
 function hurt(u) { if (u.hp > 1) { u.hp = 1; return 'ослаблен'; } killUnit(u); return 'уничтожен'; }
 /* исход боя одной фразой: кто, кого и чем кончилось */
-const BATTLE = { winHurt: ['{враг} отброшены и унесли раненых. Они вернутся, но не скоро.', '{враг} дрогнули и отошли, оставив убитых. Добивать было некому.'], winKill: ['{враг} разбиты наголову. Те, кто уцелел, ушли в лес.', 'От отряда «{враг}» никого не осталось в строю.'], winCiv: ['{враг} разбежались, бросив поклажу.'], loseHurt: ['{наш}: отбиты с потерями. Половина людей в строю, половина на носилках.', '{наш}: атака захлебнулась. Отошли, унося раненых.'], loseKill: ['{наш}: отряд погиб. Вернулись двое, и те без ружей.', '{наш}: из боя не вышел никто, кому можно было бы отдать приказ.'] };
+const BATTLE = { winHurt: ['{враг} отброшены и унесли раненых. Они вернутся, но не скоро.', '{враг} дрогнули и отошли, оставив убитых. Добивать было некому.'], winKill: ['{враг} разбиты наголову. Те, кто уцелел, ушли в лес.', 'От отряда "{враг}" никого не осталось в строю.'], winCiv: ['{враг} разбежались, бросив поклажу.'], loseHurt: ['{наш}: отбиты с потерями. Половина людей в строю, половина на носилках.', '{наш}: атака захлебнулась. Отошли, унося раненых.'], loseKill: ['{наш}: отряд погиб. Вернулись двое, и те без ружей.', '{наш}: из боя не вышел никто, кому можно было бы отдать приказ.'] };
 const battleTxt = (k, ex) => fmt(pick(BATTLE[k]), ex);
 function doAttack(a, tx, ty) {
   const s = settAt(tx, ty), defs = unitsAt(tx, ty).filter(o => o.o !== a.o), d = bestDef(defs, a, tx, ty);
@@ -381,7 +381,7 @@ function mkOpen(m) {
   if (G.mk[m] && G.mk[m].closed > y) return false;
   return true;
 }
-function mkWhy(m) { const M = DATA.MARKETS[m]; if (M.alt && !G.alt) return 'только в Русской Аляске после 1867'; if (M.from && G.year < M.from) return `откроется к ${M.from} году`; if (m === 'boston' && G.year >= 1821) return 'после указа 1821 года — только по особому указу'; if (M.to && G.year > M.to) return 'рынок закрыт'; if (M.flag && !G.flags[M.flag]) return ({ krug: 'нужна первая кругосветка', cal: 'нужно разрешение губернатора Калифорнии', hbc: 'нужен договор с Гудзоновой компанией', kanton: 'нужен указ о мехах «Кругосветка и Кантон»' })[M.flag] || 'закрыт'; if (G.mk[m] && G.mk[m].closed > G.year) return `закрыт до ${G.mk[m].closed}`; return ''; }
+function mkWhy(m) { const M = DATA.MARKETS[m]; if (M.alt && !G.alt) return 'только в Русской Аляске после 1867'; if (M.from && G.year < M.from) return `откроется к ${M.from} году`; if (m === 'boston' && G.year >= 1821) return 'после указа 1821 года - только по особому указу'; if (M.to && G.year > M.to) return 'рынок закрыт'; if (M.flag && !G.flags[M.flag]) return ({ krug: 'нужна первая кругосветка', cal: 'нужно разрешение губернатора Калифорнии', hbc: 'нужен договор с Гудзоновой компанией', kanton: 'нужен указ о мехах "Кругосветка и Кантон"' })[M.flag] || 'закрыт'; if (G.mk[m] && G.mk[m].closed > G.year) return `закрыт до ${G.mk[m].closed}`; return ''; }
 
 /* содержание: фиксированная цифра каждого здания, судна и отряда */
 function upkeepParts() {
@@ -394,9 +394,9 @@ function upkeepParts() {
   }
   for (const u of G.units) if (u.o === 'P' && UT(u).up) add(UT(u).ship ? 'Суда: ' + UT(u).n.toLowerCase() : u.t === 'baid' ? 'Байдарочные партии' : UT(u).mil ? 'Гарнизоны' : 'Артели и экспедиции', UT(u).up * (UT(u).mil ? 1 + (G.mods.upkGar || 0) : 1) * (u.t === 'baid' ? 1 + (G.mods.upkBaid || 0) : 1));
   for (const k in P) P[k] = P[k] * um;
-  if (G.mods.upkFlat) { // расходы по указам — отдельной строкой на каждый указ
-    const by = {}; for (const [, k, v, src] of G.mlog || []) if (k === 'upkFlat') { const m = String(src).match(/«([^»]+)»/), n = m ? m[1] : 'прочие'; by[n] = (by[n] || 0) + v; }
-    let left = G.mods.upkFlat; for (const n in by) if (by[n] > 0) { add('Указ «' + n + '»', by[n]); left -= by[n]; }
+  if (G.mods.upkFlat) { // расходы по указам - отдельной строкой на каждый указ
+    const by = {}; for (const [, k, v, src] of G.mlog || []) if (k === 'upkFlat') { const m = String(src).match(/"([^"]+)"/), n = m ? m[1] : 'прочие'; by[n] = (by[n] || 0) + v; }
+    let left = G.mods.upkFlat; for (const n in by) if (by[n] > 0) { add('Указ "' + n + '"', by[n]); left -= by[n]; }
     if (Math.abs(left) > 1) add('Указы: прочее', left);
   }
   if (G.gold < 0) add('Проценты Правлению', Math.min(-G.gold, -credit()) * .1);
@@ -472,7 +472,7 @@ function describeE(e) {
   if (e.mod) for (const k in e.mod) { const v = e.mod[k]; if (MODN[k]) p.push(`${MODN[k][0]} ${sgn(v)}${MODN[k][1]}`); else if (MODP[k]) p.push(`${MODP[k]} ${sgn(v * 100)}%`); }
   if (e.unit) p.push(`+${e.unit.n || 1} ${(U[e.unit.t] || { s: e.unit.t }).s.toLowerCase()}`);
   if (e.legacy) p.push(`Наследие ${sgn(e.legacy)}`);
-  if (e.sale) p.push(e.sale > 0 ? 'Гиря «за продажу»' : 'Гиря «за колонию»');
+  if (e.sale) p.push(e.sale > 0 ? 'Гиря "за продажу"' : 'Гиря "за колонию"');
   return p.join(' · ');
 }
 
@@ -516,20 +516,20 @@ function newGame(mode) {
   const sea = (x, y) => { for (let r = 1; r < 4; r++) for (const [dx, dy] of D8) { const a = x + dx * r, b = y + dy * r; if (isW(a, b)) return [a, b]; } return [x, y]; };
   const s1 = sea(33, 28), s2 = sea(9, 41), s3 = sea(35, 19);
   P0('baid', s1[0], s1[1], { nm: 'Кадьякская партия' }); P0('baid', s2[0], s2[1], { nm: 'Уналашкинская партия' }); P0('baid', s3[0], s3[1], { nm: 'Кенайская партия' });
-  const gal = P0('brig', s1[0], s1[1], { nm: 'галиот «Три Иерарха»' }); P0('sloop', s1[0], s1[1], { nm: 'бот «Ольга»' });
+  const gal = P0('brig', s1[0], s1[1], { nm: 'галиот "Три Иерарха"' }); P0('sloop', s1[0], s1[1], { nm: 'бот "Ольга"' });
   P0('artel', 33, 28); P0('gar', 33, 28);
   // известны берега по картам Беринга, Кука и Ванкувера
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = idx(x, y); if (!MAP.ter[i] || MAP.dist[i] > 0) continue; G.seen[i] = 0; }
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = idx(x, y); if (!MAP.ter[i]) G.seen[i] = 1; else if (coastal(x, y) && ART.hash(x, y, 77) < .9) G.seen[i] = 1; }
   for (const s of playerSetts()) if (!s.off) reveal(s.x, s.y, 2);
-  // правитель — Баранов
+  // правитель - Баранов
   setGov(govFromHist(DATA.GOVS[0]), true);
   for (const k in DATA.FACS) G.fl[k] = genLeader(k);
   // чужие суда у берегов
   mkUnit('boston', 'BOS', 58, 30); mkUnit('boston', 'BOS', 66, 40);
   computeOwn();
   G.sel = gal.id;
-  // попечение Правления и первый «обоз»: меха прошлого года придут этой зимой
+  // попечение Правления и первый "обоз": меха прошлого года придут этой зимой
   G.voy.push({ id: G.nid++, n: 'Обоз Правления (меха 1798 года)', m: 'board', back: 1799, rev: 900, risk: 0, cargo: {}, orders: {} });
   G.food = Math.max(G.food, 60);
   return G;
@@ -542,8 +542,8 @@ function govFromHist(h) { return { k: h.k, name: h.name, kind: h.kind, traits: h
 function setGov(g, quiet) {
   if (G.gov) { for (const t of G.gov.traits) { const T0 = DATA.TRAITS[t]; if (T0 && T0.mod) for (const k in T0.mod) addMod(k, -T0.mod[k], `правитель ${G.gov.name} сдал дела`); } G.govs.push(Object.assign({}, G.gov, { to: G.year })); }
   G.gov = g; g.from = G.year;
-  for (const t of g.traits) { const T0 = DATA.TRAITS[t]; if (!T0) continue; if (T0.mod) for (const k in T0.mod) addMod(k, T0.mod[k], `черта правителя «${t}»`); if (T0.fac) for (const k in T0.fac) facAdd(k, T0.fac[k]); if (T0.facAll) facAdd('all', T0.facAll); }
-  if (!quiet) G.log.push(`${G.year}: главный правитель — ${g.name}`);
+  for (const t of g.traits) { const T0 = DATA.TRAITS[t]; if (!T0) continue; if (T0.mod) for (const k in T0.mod) addMod(k, T0.mod[k], `черта правителя "${t}"`); if (T0.fac) for (const k in T0.fac) facAdd(k, T0.fac[k]); if (T0.facAll) facAdd('all', T0.facAll); }
+  if (!quiet) G.log.push(`${G.year}: главный правитель - ${g.name}`);
 }
 function govPor() { const g = G.gov; if (!g) return 'prikaz'; if (g.hist) return typeof ART2 !== 'undefined' && ART2.withRank ? ART2.withRank(g.k, g.rank || 0, g.orders || 0) : g.k; return typeof ART2 !== 'undefined' && ART2.govPor ? ART2.govPor(g.kind, g.seed || 1, clamp(Math.floor((G.year - g.from) / 6) + (g.age || 0), 0, 3), g.rank || 0, g.orders || 0) : 'officer'; }
 const govTitle = () => (G.alt ? ({ K: 'губернатор', D: 'главный директор', V: 'бургомистр', Z: 'председатель сейма', S: 'правитель при Совете тойонов', R: 'председатель исполкома' })[G.govTitleK || pathLead() || 'K'] || 'главный правитель' : 'главный правитель');
@@ -598,8 +598,8 @@ function nm(kind, seed) {
   if (kind === 'aleut') { const P = N.aleut || { first: ['Пётр', 'Захар', 'Никифор'], last: ['Шабалин', 'Кондаков'] }; return `${pk(P.first, h(1))} ${pk(P.last, h(2))}`; }
   if (kind === 'worker') { const P = N.worker || { first: ['Аркадий', 'Борис', 'Лев'], last: ['Сухотин', 'Ветров'] }; return `${pk(P.first, h(1))} ${pk(P.last, h(2))}`; }
   if (kind === 'amer') { const P = N.amer || { first: ['Эбинизер', 'Сайлас', 'Натаниэл'], last: ['Халлет', 'Пикет', 'Ларраби'] }; return `${pk(P.first, h(1))} ${pk(P.last, h(2))}`; }
-  if (kind === 'ship') { const P = N.ships || { name: ['Св. Николай', 'Упование', 'Доброе Намерение', 'Иркутск', 'Калан'] }; return `«${pk(G.year >= 1918 && P.since1918 ? P.since1918 : P.name, h(1))}»`; }
-  return '—';
+  if (kind === 'ship') { const P = N.ships || { name: ['Св. Николай', 'Упование', 'Доброе Намерение', 'Иркутск', 'Калан'] }; return `"${pk(G.year >= 1918 && P.since1918 ? P.since1918 : P.name, h(1))}"`; }
+  return '-';
 }
 function deathNames(n, why) {
   const L = []; for (let i = 0; i < n; i++) L.push(nm('prom', G.year * 31 + G.stat.deaths + i));

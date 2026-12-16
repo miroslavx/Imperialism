@@ -1,7 +1,7 @@
 'use strict';
-/* Процедурная пиксельная графика в духе DOS-игр 90-х: «Imperialism: Русская Америка» (Аляска, 1799–1930).
+/* Процедурная пиксельная графика в духе DOS-игр 90-х: "Imperialism: Русская Америка" (Аляска, 1799-1930).
    Холодная палитра VGA (~32 цвета), свет сверху-слева, всё рисуется кодом без внешних картинок.
-   Любой спрайт можно потом подменить PNG-файлом: положите загруженную Image в ART.IMG[имя] — ART.get отдаст её. */
+   Любой спрайт можно потом подменить PNG-файлом: положите загруженную Image в ART.IMG[имя] - ART.get отдаст её. */
 const ART = (() => {
   const C = new Map();
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return [c, x]; };
@@ -18,7 +18,7 @@ const ART = (() => {
   function memo(k, f) { if (C.has(k)) return C.get(k); const v = f(); C.set(k, v); return v; }
 
   /* ---------- реестр замены картинок ----------
-     ART.IMG[name] = загруженная Image (например, PNG из папки art/) → ART.get(name) вернёт её; иначе — процедурный рисунок. */
+     ART.IMG[name] = загруженная Image (например, PNG из папки art/) → ART.get(name) вернёт её; иначе - процедурный рисунок. */
   const IMG = {};
   function get(name, fb) { const im = IMG[name]; if (im && im.complete !== false && (im.naturalWidth || im.width)) return im; return memo('@' + name, fb); }
 
@@ -156,9 +156,9 @@ const ART = (() => {
   function buildTiles() { let s = 1; for (const k in TP) { const seed = s++; tiles[k] = [0, 1, 2, 3].map(v => get(`tile_${k}_${v}`, () => { const [c, x] = cv(16, 16); TP[k](x, rng(seed * 97 + v * 13 + 5), v); return c; })); } }
 
   /* ---------- реки поверх суши ----------
-     mask: N=1, E=2, S=4, W=8 — соседи-реки; +16 — устье (русло веером к морю). v 0..3 — вариант изгиба.
-     sea (необязательно, 0..3 = N/E/S/W) — сторона моря для устья: там русло расходится веером. Если не задано:
-     при одном притоке море напротив него; при двух и более (game.js кладёт в маску и сторону моря) — лиман без веера. */
+     mask: N=1, E=2, S=4, W=8 - соседи-реки; +16 - устье (русло веером к морю). v 0..3 - вариант изгиба.
+     sea (необязательно, 0..3 = N/E/S/W) - сторона моря для устья: там русло расходится веером. Если не задано:
+     при одном притоке море напротив него; при двух и более (game.js кладёт в маску и сторону моря) - лиман без веера. */
   const RD = [[7.5, -0.5, 0, 1], [15.5, 7.5, -1, 0], [7.5, 15.5, 0, -1], [-0.5, 7.5, 1, 0]];
   function river(mask, v = 0, sea) {
     v &= 3; mask &= 31;
@@ -171,7 +171,7 @@ const ART = (() => {
         if (sea !== undefined) sd = sea & 3;
         else if (dirs.length === 1) sd = (dirs[0] + 2) & 3;          // один приток: море напротив
         else if (!dirs.length) sd = [2, 1, 3, 0][v];
-        // приток и море оба в маске (так считает game.js), а сторона моря не задана — рисуем лиман без веера: стык не рвётся
+        // приток и море оба в маске (так считает game.js), а сторона моря не задана - рисуем лиман без веера: стык не рвётся
       }
       const OFF = [[0, 0], [-1, 1], [1, -1], [1, 1]];
       const cx = 7.5 + OFF[v][0] * 1.1, cy = 7.5 + OFF[v][1] * 1.1;
@@ -381,7 +381,7 @@ const ART = (() => {
 
   /* ---------- поселения на карте 16x16 ---------- */
   const LOG = '#8a5e34', ROOF = '#6e6052';
-  function cabin(x, X, Y, w, o = {}) {      // сруб: крыша 2 ряда + стена 3 ряда, Y — конёк
+  function cabin(x, X, Y, w, o = {}) {      // сруб: крыша 2 ряда + стена 3 ряда, Y - конёк
     const rf = o.roof || ROOF, wl = o.wall || LOG;
     R(x, X, Y, w, 1, sh(rf, 1.25)); R(x, X, Y + 1, w, 1, rf); P(x, X + w - 1, Y, sh(rf, .85)); P(x, X + w - 1, Y + 1, sh(rf, .7));
     R(x, X, Y + 2, w, 3, wl); R(x, X, Y + 3, w, 1, sh(wl, .8)); R(x, X + w - 1, Y + 2, 1, 3, sh(wl, .72)); P(x, X, Y + 2, sh(wl, 1.2));
@@ -556,7 +556,7 @@ const ART = (() => {
   };
   function good(g) { return get('good_' + g, () => { const [c, x] = cv(12, 12); (GOODFN[g] || GOODFN.goods)(x); return outline(c, 'rgba(0,0,0,.6)'); }); }
 
-  /* ---------- город: клетки сетки 16x16 (без рамок, текстура с переносом — стыкуются без швов) ---------- */
+  /* ---------- город: клетки сетки 16x16 (без рамок, текстура с переносом - стыкуются без швов) ---------- */
   const CELLF = {
     W: (x, r, v) => {      // море у города
       R(x, 0, 0, 16, 16, '#1e3a5e'); dith4(x, 0, 0, 16, 16, '#24446a', v & 1);
@@ -1185,7 +1185,7 @@ const ART = (() => {
     });
   }
 
-  /* ---------- жители на улицах 8x12, 4 кадра ходьбы (лицом вправо; flip — влево) ---------- */
+  /* ---------- жители на улицах 8x12, 4 кадра ходьбы (лицом вправо; flip - влево) ---------- */
   const WK = {
     prom: { sk: K.sk[1], coat: '#6e4c30', pants: '#3a3430', hat: 'fur', hc: '#4a3426', beard: '#5a3a1e', tool: 'axe', long: 1, belt: '#2a1e14' },
     master: { sk: K.sk[0], coat: '#4a4a56', pants: '#3a3430', hat: 'kartuz', hc: '#22222a', apron: '#8a7a5a', beard: '#6a4a2a' },
@@ -1283,7 +1283,7 @@ const ART = (() => {
     const n = cols.length, bh = h / n;
     for (let i = 0; i < n; i++) { R(x, X, Y + Math.round(i * bh), w, Math.ceil(bh) + 1, cols[i]); if (i) { dith(x, X, Y + Math.round(i * bh) - 2, w, 2, cols[i]); dith(x, X, Y + Math.round(i * bh), w, 2, cols[i - 1], 1); } }
   }
-  function ridge(x, X0, X1, base, hf, body, lit, snow, snowLit, sl) {   // горная гряда; hf(X) — высота, свет слева
+  function ridge(x, X0, X1, base, hf, body, lit, snow, snowLit, sl) {   // горная гряда; hf(X) - высота, свет слева
     for (let X = X0; X < X1; X++) {
       const h = hf(X); if (h <= 0) continue; const top = Math.round(base - h), up = hf(X + 1) >= h;
       R(x, X, top, 1, Math.ceil(base - top) + 1, up ? lit : body);
@@ -1299,7 +1299,7 @@ const ART = (() => {
     for (let i = 0; i < 70; i++) { const X = hash(i, 1, 3) * W | 0, Y = hash(i, 2, 3) * hy * .5 | 0; P(g, X, Y, hash(i, 3, 3) < .3 ? '#ffffff' : '#8a96c0'); }
     // дальний хребет
     ridge(g, 0, W, hy, X => H * .13 + Math.sin(X / 23) * H * .03 + Math.sin(X / 9.7) * H * .012 + Math.max(0, Math.sin(X / 61 + 1)) * H * .08, '#2a3250', '#343c5c', '#8e9ab8', '#c4cee2', H * .15);
-    // вулкан Эджкомб: снеговая линия по столбцам — языки снега в лощинах
+    // вулкан Эджкомб: снеговая линия по столбцам - языки снега в лощинах
     const vx = Math.round(W * .27), vh = Math.round(H * .3), bw = W * .19, vt = hy - vh;
     const snl = X => .42 + .08 * Math.sin(X * .37) + .06 * Math.sin(X * 1.13 + 1) + (hash(X >> 1, 7) < .35 ? .2 * hash(X >> 1, 8) : 0);
     for (let y = vt; y <= hy; y++) {

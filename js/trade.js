@@ -1,8 +1,8 @@
 'use strict';
 /* ================= ТОРГ, СУДА, ДОГОВОРЁННОСТИ, ЗИМОВКА =================
-   Ничего не покупается само: каждый рейс и каждый заказ — по воле игрока, цена видна сразу.
+   Ничего не покупается само: каждый рейс и каждый заказ - по воле игрока, цена видна сразу.
    Продажа считается в момент погрузки (рынок насыщается), деньги приходят, когда судно вернётся. */
-const HOLD = 100;                     // мест в трюме на единицу «трюма» судна
+const HOLD = 100;                     // мест в трюме на единицу "трюма" судна
 const PEOPLE_BATCH = 30;              // промышленников в одной партии найма
 const MKORD = ['boston', 'okh', 'spb', 'cal', 'haw', 'hbc', 'sf', 'kanton', 'vlad'];
 const infl = () => G.infl || 1;
@@ -50,7 +50,7 @@ function sendVoyage(m, sell, buy, u) {
     if (rev) earn(rev, 'Продажи: бостонские шкиперы', true);
     for (const g in orders) { if (g === 'food') G.food += orders[g]; else if (g === 'people') G.yr.people = (G.yr.people || 0) + orders[g]; else G.st[g] = (G.st[g] || 0) + orders[g]; }
     G.yr.bostonSale = 1; if (rev >= 300) for (const k of tlKeys()) G.pw[k].guns += 4;
-    G.log.push(`${G.year}: торг с бостонскими шкиперами — ${fmtN(rev)} серебром`);
+    G.log.push(`${G.year}: торг с бостонскими шкиперами - ${fmtN(rev)} серебром`);
     return '';
   }
   const back = G.year + (M.delay || 0);
@@ -70,10 +70,10 @@ function unitCost(t) { const u = U[t]; let c = u.cost || 0; if (u.ship) c *= 1 +
 function recruitWhy(t) {
   const u = U[t], y = G.year;
   if (u.from && y < u.from) return `с ${u.from} года`;
-  if (t === 'steam' && !(G.signed.d40 === 'steam' || colonyHas('verf') && y >= 1839 && G.flags.ownShips)) return 'нужен указ «Свои корабли» и верфь';
+  if (t === 'steam' && !(G.signed.d40 === 'steam' || colonyHas('verf') && y >= 1839 && G.flags.ownShips)) return 'нужен указ "Свои корабли" и верфь';
   if ((t === 'sloop' || t === 'brig' || t === 'cruiser') && !colonyHas('verf') && !mkOpen('boston')) return 'нужна верфь или бостонские шкиперы';
   if (t === 'cruiser' && y < 1820) return 'с 1820 года';
-  if (t === 'baid') { const inn = G.pw.unangan.rel + G.pw.sugpiaq.rel; if (G.laws.draft === 'russian') return 'указ: только русские артели — байдарочных партий не собрать'; if (inn < 60 && G.laws.draft !== 'quota') return 'селения не дают людей: нужны лучшие отношения с унанган и сугпиак'; }
+  if (t === 'baid') { const inn = G.pw.unangan.rel + G.pw.sugpiaq.rel; if (G.laws.draft === 'russian') return 'указ: только русские артели - байдарочных партий не собрать'; if (inn < 60 && G.laws.draft !== 'quota') return 'селения не дают людей: нужны лучшие отношения с унанган и сугпиак'; }
   if (t === 'gar' && !colonyHas('kazarma')) return 'нужна казарма (или прошение в Петербург)';
   if (t === 'line' && !colonyHas('kazarma')) return 'нужна казарма';
   if (t === 'tolm' && tierPop()[3] < 6 && !G.flags.kum) return 'нужны креолы-служащие (школа и контора)';
@@ -113,7 +113,7 @@ function foundPost(u, k) {
   const s = newSett(name, u.x, u.y, k, {}); if (k === 'red') cityInit(s, 'red');
   killUnit(u); computeOwn();
   if (o && isNat(o)) relAdd(o, k === 'red' ? -6 : -2);
-  G.log.push(`${G.year}: поставлен ${POSTK[k][0].toLowerCase()} — ${name}`);
+  G.log.push(`${G.year}: поставлен ${POSTK[k][0].toLowerCase()} - ${name}`);
   return s;
 }
 function nearestPeopleName(x, y) { let b = null, bd = 99; for (const s of G.setts) if (!s.dead && isNat(s.o)) { const d = cheb(s.x, s.y, x, y); if (d < bd) { bd = d; b = s; } } return b ? b.n : 'реки'; }
@@ -124,10 +124,10 @@ function agreeWhy(k, a) {
   if (p.ag[a.k]) return 'Уже договорились';
   if (!envoyFor(k)) return 'Нужен посланник: экспедиция или толмач рядом, либо свой пост в 6 клетках';
   if (p.tryY === G.year) return 'Старейшины ответят не раньше следующего лета';
-  if (a.tl && !PW[k].tl) return 'Торг у палисада — с тлингитами у стен столицы';
+  if (a.tl && !PW[k].tl) return 'Торг у палисада - с тлингитами у стен столицы';
   if (a.k === 'cerem' && p.rel >= 60) return 'Вражды нет: церемония не нужна';
   if (a.k !== 'cerem' && p.rel < 20) return 'Во вражде не договариваются: сначала мирная церемония';
-  if (a.k === 'soyuz' && relLvl(p.rel) < 3) return 'Союз — только между друзьями';
+  if (a.k === 'soyuz' && relLvl(p.rel) < 3) return 'Союз - только между друзьями';
   if (a.gold && !canSpend(a.gold)) return poorTxt(a.gold);
   if (a.k === 'dary' && G.st.goods < 15) return 'Нужно 15 тюков тканей и табака на дары';
   return '';
@@ -143,25 +143,25 @@ function agreeTry(k, ak) {
   const R = { torg: 6, dary: 6, pravo: 3, amanat: 4, cerem: 30, soyuz: 8, kum: 6 }[ak] || 4;
   if (ak === 'cerem') p.rel = Math.max(p.rel, 40);
   relAdd(k, R);
-  ESRC = `договорённость «${a.n}» — ${PW[k].n}`;
+  ESRC = `договорённость "${a.n}" - ${PW[k].n}`;
   if (ak === 'torg' || ak === 'cerem' || ak === 'pravo') addPath('S', 1); if (ak === 'soyuz') addPath('S', 2);
   if (ak === 'amanat') { addPath('D', 1); G.legacy -= 2; facAdd('toy', -5); }
   if (ak === 'kum') { facAdd('duh', 5); facAdd('prom', -3); addMod('creole', 1); }
   if (ak === 'soyuz') { G.flags.soyuz = k; for (const q of tlKeys()) if (q !== k && PW[k].tl) relAdd(q, -5); }
   ESRC = '';
-  G.log.push(`${G.year}: ${PW[k].n} — договорённость «${a.n}»`); manorGrant('ag_' + k);
+  G.log.push(`${G.year}: ${PW[k].n} - договорённость "${a.n}"`); manorGrant('ag_' + k);
   return { ok: true, ch };
 }
 const giftDone = k => G.giftY[k] === G.year;
-function giftWhy(k, big) { if (giftDone(k)) return 'Подарок — не чаще раза в год: дружбу не купить оптом'; const c = big ? 300 : 100; if (!canSpend(c)) return poorTxt(c); return ''; }
+function giftWhy(k, big) { if (giftDone(k)) return 'Подарок - не чаще раза в год: дружбу не купить оптом'; const c = big ? 300 : 100; if (!canSpend(c)) return poorTxt(c); return ''; }
 function gift(k, big) {
   const w = giftWhy(k, big); if (w) return { err: w };
   const p = G.pw[k], c = big ? 300 : 100; spend(c, 'Дары народам'); G.giftY[k] = G.year;
-  // у тлингитов дар без ответа — унижение: слишком щедрый дар при недоверии обижает
+  // у тлингитов дар без ответа - унижение: слишком щедрый дар при недоверии обижает
   if (big && PW[k].tl && p.rel < 45 && rnd() < .35) { relAdd(k, -4); return { ok: false, t: 'Толмач морщится: дар слишком велик, старейшинам нечем ответить. Это обида.' }; }
   const v = big ? 12 : 6; relAdd(k, v); return { ok: true, v };
 }
-function sellGuns(k) { if (!canSpend(0)) return; G.pw[k].guns += 100; earn(250, 'Продажа ружей', true); G.legacy -= 1; G.log.push(`${G.year}: проданы ружья — ${PW[k].n}`); news(`У ${PW[k].n} теперь на сотню наших ружей больше.`); }
+function sellGuns(k) { if (!canSpend(0)) return; G.pw[k].guns += 100; earn(250, 'Продажа ружей', true); G.legacy -= 1; G.log.push(`${G.year}: проданы ружья - ${PW[k].n}`); news(`У ${PW[k].n} теперь на сотню наших ружей больше.`); }
 function declareWar(k) { relSet(k, 8); G.pw[k].war = G.year; trustAdd(-2, ['mid', 'gos']); G.stat.wars++; G.log.push(`${G.year}: вражда с ${PW[k].n}`); }
 function askPeace(k) { if (!canSpend(300)) return poorTxt(300); spend(300, 'Дары и церемонии'); relSet(k, 32); G.pw[k].war = 0; G.pw[k].ag.cerem = G.year; G.log.push(`${G.year}: мир с ${PW[k].n}`); return ''; }
 
@@ -176,7 +176,7 @@ function inflYear() {
 const flourPrice = () => Math.round(6 * infl());
 
 /* ================= ЗИМОВКА: ОДИН ХОД ГОДА =================
-   Возвращает всё, что ляжет на стол правителя стопкой писем. Без интерфейса — им пользуется и симулятор. */
+   Возвращает всё, что ляжет на стол правителя стопкой писем. Без интерфейса - им пользуется и симулятор. */
 function winter() {
   const was = { trust: G.trust, order: G.order, gold: Math.round(G.gold) };
   endYear();

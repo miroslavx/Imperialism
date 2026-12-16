@@ -8,7 +8,7 @@ function openTitle() {
     // логотип: герб, литые буквы, лента
     const wm = LOGO.wordmark('IMPERIALISM', 2), lg = el('div', 'tlogo' + (low ? ' low' : ''));
     const wc = pic(wm, wm.width, wm.height, 'twm'), wx = wc.getContext('2d');
-    lg.append(el('div', 'tcrest', pic(LOGO.crest(), 27, 23)), wc, el('div', 'trib', 'Русская Америка · 1799–1930'));
+    lg.append(el('div', 'tcrest', pic(LOGO.crest(), 27, 23)), wc, el('div', 'trib', 'Русская Америка · 1799-1930'));
     o.append(lg);
     const facts = TX.TITLE || [], fl = el('div', 'tfact'); o.append(fl);
     let fi = Math.floor(Math.random() * Math.max(1, facts.length));
@@ -72,17 +72,17 @@ function introScene(done) {
 function help() {
   const A = TX.ABOUT && TX.ABOUT.find && TX.ABOUT.find(a => /Как играть/i.test(a.t || ''));
   dlg({ title: 'Как играть', por: 'prikaz', wide: 1, text: A ? [].concat(A.x).map(p => `<p>${fmt(p)}</p>`).join('') : [
-    '<b>Вы — главный правитель Русской Америки.</b> Один ход — один год: летом навигация (вы действуете), зимой зимовка (игра подводит итог).',
-    '<b>Карта.</b> Коснитесь отряда, потом клетки — он пойдёт туда (на телефоне — двойное касание цели). Байдарочные партии ведите на угодья: осенью они вернутся со шкурами.',
+    '<b>Вы - главный правитель Русской Америки.</b> Один ход - один год: летом навигация (вы действуете), зимой зимовка (игра подводит итог).',
+    '<b>Карта.</b> Коснитесь отряда, потом клетки - он пойдёт туда (на телефоне - двойное касание цели). Байдарочные партии ведите на угодья: осенью они вернутся со шкурами.',
     '<b>Город.</b> Стройте на сетке: прогноз года меняется ещё до постройки. Дома растут по ярусам, когда закрыты нужды.',
     '<b>Кабинет.</b> Книга указов, почта, рынки (глобус), Петербург (портреты), аудиенции (дверь).',
-    '<b>Три числа вверху:</b> казна с прогнозом, еда до весны и порядок; рядом — доверие Петербурга и круги пяти путей.',
-    '<b>Клавиши:</b> пробел — зимовать, Esc — закрыть окно, стрелки — шаг отряда, Enter — следующий отряд, G — город, K — кабинет. Правая кнопка мыши — назад.',
-    '<span class=dim>Шрифт IBM VGA 8×16 (The Ultimate Oldschool PC Font Pack, VileR, CC BY-SA 4.0), заголовок — Pixelify Sans (OFL). Графика и музыка сделаны кодом.</span>'].join('<br>') });
+    '<b>Три числа вверху:</b> казна с прогнозом, еда до весны и порядок; рядом - доверие Петербурга и круги пяти путей.',
+    '<b>Клавиши:</b> пробел - зимовать, Esc - закрыть окно, стрелки - шаг отряда, Enter - следующий отряд, G - город, K - кабинет. Правая кнопка мыши - назад.',
+    '<span class=dim>Шрифт IBM VGA 8×16 (The Ultimate Oldschool PC Font Pack, VileR, CC BY-SA 4.0), заголовок - Pixelify Sans (OFL). Графика и музыка сделаны кодом.</span>'].join('<br>') });
 }
 /* ---------- зимовка: суда входят в гавань, на город сыплет снег, зажигаются окна ---------- */
 function bImgPos(b) { const d = BL[b.t], img = b.t === 'dom' ? domImg() : ART.bld(b.t, bState(b), b.lvl || 1); return img ? [img, b.x * 16, b.y * 16 + (d.h * 16 - img.height)] : null; }
-/* снежные шапки на крышах: два верхних непрозрачных пикселя каждого столбца — белые */
+/* снежные шапки на крышах: два верхних непрозрачных пикселя каждого столбца - белые */
 function snowRoofs(C) {
   const [c, x] = ART.cv(C.W * 16, C.H * 16);
   for (const b of C.bl) {
@@ -104,7 +104,7 @@ function litWindows(C) {
   }
   return c;
 }
-/* снег на земле: упорядоченный дизеринг (как в DOS) с сугробами от плавного шума; вода и здания — без снега */
+/* снег на земле: упорядоченный дизеринг (как в DOS) с сугробами от плавного шума; вода и здания - без снега */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 function snowGround(C, dens, M) {
   const W = (C.W + 2 * M) * 16, H = (C.H + 2 * M) * 16, [c, x] = ART.cv(W, H), id = x.createImageData(W, H), d = id.data, O = occ(C), nz = vnoise(71);
@@ -131,7 +131,7 @@ function winterScene(done) {
   let t = 0; const N = 40, M = 10, OF = M * 16, CW = (C.W + 2 * M) * 16, CH = (C.H + 2 * M) * 16;
   sfx('snow'); music('winter');
   const base = cityFrame(C, M), roofs = snowRoofs(C), lit = litWindows(C), ground = [.25, .5, .72, .9].map(v => snowGround(C, v, M));
-  // куда входит судно: вода у пристани; откуда — край вида со стороны моря
+  // куда входит судно: вода у пристани; откуда - край вида со стороны моря
   const pr = C.bl.find(b => b.t === 'pristan'), side = C.side || 'E';
   let tgt = [OF + C.W * 16 - 40, OF + C.H * 8];
   if (pr) { const w = adjCells(C, pr.x, pr.y, 1, 1).find(([a, b]) => cellAt(C, a, b) === 'W'); if (w) tgt = [OF + w[0] * 16, OF + w[1] * 16]; }
@@ -139,7 +139,7 @@ function winterScene(done) {
     const W = S.VW, H = S.VH, cnv = el('canvas', { cls: 'px', width: W, height: H }); cnv.style.width = W + 'px'; cnv.style.height = H + 'px';
     const x = cnv.getContext('2d'); x.imageSmoothingEnabled = false;
     const [work, wx] = ART.cv(CW, CH); wx.imageSmoothingEnabled = false;
-    const WL = TX.WINTER || ['Конец навигации.'], cap = el('div', 'wcap', `Зима ${G.year}–${G.year + 1}`, el('div', 'wln', pickT(WL, G.year * 7 + 3)), el('div', 'dim', 'коснитесь, чтобы не ждать'));
+    const WL = TX.WINTER || ['Конец навигации.'], cap = el('div', 'wcap', `Зима ${G.year}-${G.year + 1}`, el('div', 'wln', pickT(WL, G.year * 7 + 3)), el('div', 'dim', 'коснитесь, чтобы не ждать'));
     o.append(cnv, cap);
     const a = C.area, sc = Math.max(1, Math.ceil(Math.max(W / CW, H / CH))), vw = W / sc, vh = H / sc;
     const vx = clamp(Math.round(OF + (a[0] + a[2] + 1) * 8 - vw / 2), 0, Math.max(0, CW - vw)), vy = clamp(Math.round(OF + (a[1] + a[3] + 1) * 8 - vh / 2), 0, Math.max(0, CH - vh));
@@ -170,7 +170,7 @@ function winterScene(done) {
     ov.tick();
   });
 }
-/* ---------- эпилог: что стало с людьми; счёт наследия — как колонию запомнили ---------- */
+/* ---------- эпилог: что стало с людьми; счёт наследия - как колонию запомнили ---------- */
 function gameOver(o) {
   try { localStorage.removeItem(SLOT(0)); localStorage.removeItem(SLOTM(0)); } catch (e) { /* нет */ }
   closeOv(); sfx(o.k === 'liquid' ? 'lose' : 'fanfare');
@@ -199,7 +199,7 @@ function drawEpi(ov) {
   ov.innerHTML = '';
   const scr = el('div', 'scr wood epi');
   const per = 2, pages = Math.ceil(P.length / per); o.pg = clamp(o.pg, 0, pages);
-  scr.append(hdr(ENDN[k] || 'Итог', `1799–${Math.min(G.year, G.mode === 'short' ? 1867 : 1930)} · ${G.gov ? G.gov.name : ''}`, btn('Новая игра', () => { closeOv(); openTitle(); }, 'sm g')));
+  scr.append(hdr(ENDN[k] || 'Итог', `1799-${Math.min(G.year, G.mode === 'short' ? 1867 : 1930)} · ${G.gov ? G.gov.name : ''}`, btn('Новая игра', () => { closeOv(); openTitle(); }, 'sm g')));
   const body = el('div', 'mbody');
   const L = el('div', 'page epl'), R = el('div', 'page epr scroll');
   const pic2 = (key, W, H) => { const c = A2f('epi', key, W, H); return c ? pic(c, W, H, 'epic') : null; };

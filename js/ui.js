@@ -6,7 +6,7 @@ const UI = { after: fn => S.after.push(fn), openBook: id => openBook(id) };
 const A2 = () => (typeof ART2 !== 'undefined' ? ART2 : {});
 const A2f = (n, ...a) => { const f = A2()[n]; if (typeof f !== 'function') return null; try { return f(...a); } catch (e) { console.error(n, e); return null; } };
 
-/* ---------- эпохи оформления 1799–1930: бумага, дерево и сукно меняются на границах эпох ---------- */
+/* ---------- эпохи оформления 1799-1930: бумага, дерево и сукно меняются на границах эпох ---------- */
 function eraOf(y) { const E = DATA.ERAS; let e = 0; for (let i = 0; i < E.length; i++) if (y >= E[i][0]) e = i; return e; }
 const ERA6 = () => ({ R: 'sov', K: 'white', Z: 'dom', V: 'free', S: 'auto', D: 'corp' })[(G && (G.endKey && { soviet: 'R', white: 'K', dominion: 'Z', freecity: 'V', autonomy: 'S', corp: 'D' }[G.endKey])) || (G && pathLead()) || 'D'] || 'corp';
 function applyEra(show) {
@@ -50,7 +50,7 @@ function btn(label, fn, cls = '', dis = false, tip = '') {
   b.addEventListener('click', ev => { ev.stopPropagation(); if (dis) { if (tip) toast(tip, 70); sfx('error'); return; } sfx('click'); fn && fn(ev); });
   return b;
 }
-/* кнопка с причиной: вместо серой кнопки — строка «почему нельзя» */
+/* кнопка с причиной: вместо серой кнопки - строка "почему нельзя" */
 function wbtn(label, fn, why, cls = '') { return why ? el('div', 'whyb', btn(label, fn, cls, true, why), el('span', 'why', why)) : btn(label, fn, cls); }
 function pic(src, w, hh, cls = '') {
   const c = document.createElement('canvas');
@@ -61,7 +61,7 @@ function pic(src, w, hh, cls = '') {
   return c;
 }
 const por = k => ART.portrait(k || 'prikaz');
-/* звук: процедурный модуль AUDIO (если загружен), иначе — пищик */
+/* звук: процедурный модуль AUDIO (если загружен), иначе - пищик */
 let AC = null;
 function beep(f = 660, d = .05, vol = .025) {
   if (!S.snd) return;
@@ -110,7 +110,7 @@ function icon(k) {
     return ART.outline(c, '#000');
   });
 }
-/* круг пути: серебряный ободок заполняется по мере очков (0–12), цифр нет */
+/* круг пути: серебряный ободок заполняется по мере очков (0-12), цифр нет */
 function ring(k, v) {
   return ART.memo(`ring${k}${v}`, () => {
     const [c, x] = ART.cv(9, 9), col = DATA.PATHS[k].col, n = clamp(Math.round(v), 0, 12);
@@ -214,7 +214,7 @@ function fullscreen() {
   const D = document, d = D.documentElement;
   if (isFull()) { const ex = D.exitFullscreen || D.webkitExitFullscreen; if (ex) Promise.resolve(ex.call(D)).catch(() => {}); return; }
   const rq = d.requestFullscreen || d.webkitRequestFullscreen, ios = /iPhone|iPod/.test(navigator.userAgent);
-  const fail = () => toast(ios ? 'На iPhone: откройте игру в Safari → «Поделиться» → «На экран Домой» — она запустится на весь экран.' : 'Браузер не дал полный экран: откройте игру в отдельной вкладке браузера.', 110);
+  const fail = () => toast(ios ? 'На iPhone: откройте игру в Safari → "Поделиться" → "На экран Домой" - она запустится на весь экран.' : 'Браузер не дал полный экран: откройте игру в отдельной вкладке браузера.', 110);
   if (!rq) return fail();
   try { Promise.resolve(rq.call(d, { navigationUI: 'hide' })).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* нет */ } }).catch(fail); } catch (e) { fail(); }
 }
@@ -235,7 +235,7 @@ function tipItem(k, tipFn, fn, ...ch) {
   n.addEventListener('click', ev => {
     ev.stopPropagation();
     const touch = S.touch || matchMedia('(pointer:coarse)').matches;
-    if (touch && S.tipK !== k) { S.tipK = k; showTip(n, tipFn() + ' Коснитесь ещё раз — подробности.'); sfx('blip'); return; }
+    if (touch && S.tipK !== k) { S.tipK = k; showTip(n, tipFn() + ' Коснитесь ещё раз - подробности.'); sfx('blip'); return; }
     hideTip(); sfx('click'); fn();
   });
   return n;
@@ -248,26 +248,26 @@ function topBar() {
   const it = (k, ic, body, fn, tip) => { const n = tipItem(k, tip, fn, pic(icon(ic), 9, 9), ...[].concat(body)); ind.append(n); return n; };
   const tx = (t, col) => el('span', { st: { color: col } }, t);
   const P0 = G.prevT || {}, fc = forecast();
-  it('yr', 'year', tx(String(G.year), '#f0ece0'), () => report('log'), () => `Лето ${G.year} года, навигация открыта: стройте, торгуйте, шлите партии на промысел. Когда всё сделано — «Зимовать»: год закроется, и на стол ляжет почта. ${G.mode === 'short' ? 'Летопись ведётся до 1867 года.' : 'Летопись ведётся до 1930 года.'}`);
+  it('yr', 'year', tx(String(G.year), '#f0ece0'), () => report('log'), () => `Лето ${G.year} года, навигация открыта: стройте, торгуйте, шлите партии на промысел. Когда всё сделано - "Зимовать": год закроется, и на стол ляжет почта. ${G.mode === 'short' ? 'Летопись ведётся до 1867 года.' : 'Летопись ведётся до 1930 года.'}`);
   const g = it('gold', 'coin', tx(fmtN(G.gold), G.gold < 0 ? '#ff7060' : '#f8e050'), () => report('fin'), () => `В казне ${rublW(G.gold)}. К весне, по счёту конторщика, ${deltaWord(fc.net)}: продажи дадут ${fmtN(fc.sales)}${fc.pend ? (fc.pend >= fc.sales ? ', но эти деньги ещё в пути' : `, из них ${fmtN(fc.pend)} ещё в пути`) : ''}; лавка принесёт ${fmtN(fc.shop)}, на содержание уйдёт ${fmtN(fc.upk)}${fc.div ? `, пайщикам отойдёт ${fmtN(fc.div)}` : ''}. В долг Правление поверит до ${rublW(-credit())}.`);
   g.append(el('span', { cls: 'fcst', st: { color: fc.net >= 0 ? '#8ae08a' : '#ff8a70' } }, sgn(fc.net)));
   const mo = foodMonths(), fs = scaleOf('food', mo), fcol = mo >= 6 ? '#70d060' : mo >= 3 ? '#f8c040' : '#ff6050';
-  it('food', 'food', [gauge(Math.ceil(mo / 2), 6, fcol), S.acct ? tx(`${mo}м`, fcol) : ''], () => report('food'), () => `Еда: ${fs[1]}, хватит ${foodUntil(mo)}. ${fs[2]} Хлеб сам не приходит — его заказывают на рынках и возят суда.`);
+  it('food', 'food', [gauge(Math.ceil(mo / 2), 6, fcol), S.acct ? tx(`${mo}м`, fcol) : ''], () => report('food'), () => `Еда: ${fs[1]}, хватит ${foodUntil(mo)}. ${fs[2]} Хлеб сам не приходит - его заказывают на рынках и возят суда.`);
   if (G.alt && G.year >= 1905) {
-    const B = G.brozh; it('brozh', 'brozh', tx(`${Math.round(B.L)}/${Math.round(B.R)}`, Math.max(B.L, B.R) >= 60 ? '#ff6050' : '#f0ece0'), () => report('order'), () => `Брожение: к Советам тянет на ${Math.round(B.L)}, к контрреволюции — на ${Math.round(B.R)} из ста. Чем дальше любая стрелка от середины, тем ближе взрыв. Порядок: ${orderWord(G.order)}.`);
+    const B = G.brozh; it('brozh', 'brozh', tx(`${Math.round(B.L)}/${Math.round(B.R)}`, Math.max(B.L, B.R) >= 60 ? '#ff6050' : '#f0ece0'), () => report('order'), () => `Брожение: к Советам тянет на ${Math.round(B.L)}, к контрреволюции - на ${Math.round(B.R)} из ста. Чем дальше любая стрелка от середины, тем ближе взрыв. Порядок: ${orderWord(G.order)}.`);
   } else {
     const os = scaleOf('order', G.order);
-    it('ord', 'order', [gauge(clamp(Math.ceil(G.order / 20), 0, 5), 5, lvlCol(G.order)), S.acct ? tx(String(G.order), lvlCol(G.order)) : ''], () => report('order'), () => `Порядок: ${os[1]}${P0.order !== undefined && orderWord(P0.order) !== os[1] ? ` (год назад — ${orderWord(P0.order)})` : ''}. ${os[2]}`);
+    it('ord', 'order', [gauge(clamp(Math.ceil(G.order / 20), 0, 5), 5, lvlCol(G.order)), S.acct ? tx(String(G.order), lvlCol(G.order)) : ''], () => report('order'), () => `Порядок: ${os[1]}${P0.order !== undefined && orderWord(P0.order) !== os[1] ? ` (год назад - ${orderWord(P0.order)})` : ''}. ${os[2]}`);
     const a = arrow(G.order, P0.order); if (a) ind.lastChild.append(a);
   }
   const ts = scaleOf('trust', G.trust);
-  it('tr', 'trust', [gauge(clamp(Math.ceil(G.trust / 20), 0, 5), 5, lvlCol(G.trust)), S.acct ? tx(String(G.trust), lvlCol(G.trust)) : ''], () => openPeter(), () => `Петербург: ${ts[1]}. ${ts[2]} Это общее мнение ведомств — у каждого своё, загляните в «Петербург».`);
+  it('tr', 'trust', [gauge(clamp(Math.ceil(G.trust / 20), 0, 5), 5, lvlCol(G.trust)), S.acct ? tx(String(G.trust), lvlCol(G.trust)) : ''], () => openPeter(), () => `Петербург: ${ts[1]}. ${ts[2]} Это общее мнение ведомств - у каждого своё, загляните в "Петербург".`);
   { const a = arrow(G.trust, P0.trust); if (a) ind.lastChild.append(a); }
   if (G.year >= 1914 && G.alt) it('fl', 'flour', tx(`${flourPrice()}`, '#f0ece0'), () => report('fin'), () => `Мешок муки стоит ${flourPrice()} руб., а в тринадцатом году стоил шесть. Так выглядит война, если смотреть из лавки.`);
   const pr = el('div', { cls: 'ii rings' });
   for (const k of DATA.PKEYS) pr.append(pic(ring(k, G.paths[k]), 9, 9));
   const lead = pathLead();
-  ind.append(tipItem('paths', () => `Пять путей колонии — пять ответов на вопрос, чем ей быть. ${lead && G.paths[lead] ? `Дальше всех зашёл путь «${DATA.PATHS[lead].n}».` : 'Пока ни один путь не выбран.'} Круг заполняется с каждым указом; полный круг открывает финальный указ.${S.acct ? ' ' + DATA.PKEYS.map(k => `${DATA.PATHS[k].n} ${G.paths[k]}/12`).join(', ') + '.' : ''}`, () => openBook(), ...pr.childNodes));
+  ind.append(tipItem('paths', () => `Пять путей колонии - пять ответов на вопрос, чем ей быть. ${lead && G.paths[lead] ? `Дальше всех зашёл путь "${DATA.PATHS[lead].n}".` : 'Пока ни один путь не выбран.'} Круг заполняется с каждым указом; полный круг открывает финальный указ.${S.acct ? ' ' + DATA.PKEYS.map(k => `${DATA.PATHS[k].n} ${G.paths[k]}/12`).join(', ') + '.' : ''}`, () => openBook(), ...pr.childNodes));
 }
 const needsOrders = u => u.o === 'P' && u.loc === 'map' && !u.on && u.mv > 0 && !u.sentry && u.skipY !== G.year && !u.goto && !(u.t === 'baid' && MAP.gr[idx(u.x, u.y)]);
 
@@ -280,7 +280,7 @@ function sidePanel() {
   const A = (l, f, why) => acts.append(btn(l, f, 'sm', !!why, why || ''));
   if (!u || u.loc !== 'map') {
     const left = G.units.filter(needsOrders).length;
-    info.append(el('div', 'dim', left ? `${left === 1 ? 'Один отряд ждёт' : cnt(left, 'отряд ждёт', 'отряда ждут', 'отрядов ждут')} приказа. Коснитесь его на карте.`.replace(/^./, c => c.toUpperCase()) : 'Все при деле. Когда закончите с городом и почтой — можно зимовать.'));
+    info.append(el('div', 'dim', left ? `${left === 1 ? 'Один отряд ждёт' : cnt(left, 'отряд ждёт', 'отряда ждут', 'отрядов ждут')} приказа. Коснитесь его на карте.`.replace(/^./, c => c.toUpperCase()) : 'Все при деле. Когда закончите с городом и почтой - можно зимовать.'));
     if (S.info) info.append(el('div', 'tinfo', tileInfo(S.info[0], S.info[1])));
     const out = shipsOut(); if (out.length) info.append(el('div', 'dim', `В рейсе: ${out.map(v => v.n.split(' →')[0]).join(', ')}`));
     if (left) A('Следующий', () => autoNext(true));
@@ -292,12 +292,12 @@ function sidePanel() {
     info.append(el('div', 'row', 'Ход: ', mvDots(u), u.goto ? ' в пути' : ''));
     const i = idx(u.x, u.y), g = MAP.gr[i];
     if (u.t === 'baid') {
-      if (g) { const gr = G.gr[g]; info.append(el('div', 'good', `${DATA.GROUNDS[g].n}: зверя ${stockWord(gr.S)} ${stockArrow(g)}`), el('div', 'dim', gr.cl > G.year ? `Угодье заповедано до ${gr.cl} года: партия простоит зря.` : `Партия на месте. Осенью вернётся со шкурами${u.last ? ` (в прошлый раз — ${u.last})` : ''}.`)); if (S.acct) info.append(el('div', 'dim', `запас ${Math.round(gr.S)} из 100`)); }
+      if (g) { const gr = G.gr[g]; info.append(el('div', 'good', `${DATA.GROUNDS[g].n}: зверя ${stockWord(gr.S)} ${stockArrow(g)}`), el('div', 'dim', gr.cl > G.year ? `Угодье заповедано до ${gr.cl} года: партия простоит зря.` : `Партия на месте. Осенью вернётся со шкурами${u.last ? ` (в прошлый раз - ${u.last})` : ''}.`)); if (S.acct) info.append(el('div', 'dim', `запас ${Math.round(gr.S)} из 100`)); }
       else info.append(el('div', 'hint', 'Ведите партию к угодью: это прибрежная вода с подписью на карте.'));
     }
     if (MAP.ter[i] && !ut.ship) info.append(el('div', 'dim', T[MAP.ter[i]].n + (MAP.riv[i] ? ', река' : '')));
     const st = [u.vet && 'бывалые', u.hp < 2 && 'потрёпаны', u.fort && 'за частоколом'].filter(Boolean); if (st.length) info.append(el('div', 'dim', st.join(', ').replace(/^./, c => c.toUpperCase()) + '.'));
-    if (u.on) { const sh = byId(u.on); info.append(el('div', 'dim', `Плывут на судне (${UT(sh).s.toLowerCase()}). Коснитесь берега рядом — сойдут.`)); }
+    if (u.on) { const sh = byId(u.on); info.append(el('div', 'dim', `Плывут на судне (${UT(sh).s.toLowerCase()}). Коснитесь берега рядом - сойдут.`)); }
     if (ut.ship) {
       const box = el('div', 'cargo', el('div', 'dim', `В трюм войдёт ${(ut.cap || 0) * HOLD} мест груза${aboard(u).length ? `. На борту: ${cnt(aboard(u).length, 'отряд', 'отряда', 'отрядов')}` : ''}.`));
       for (const a of aboard(u)) box.append(el('div', { cls: 'chip ck', on: () => select(a, true) }, pic(unitImg(a), 12, 12), UT(a).s));
@@ -348,13 +348,13 @@ function tileInfo(x, y) {
   const i = idx(x, y); if (!G.seen[i]) return 'Земля неведомая';
   const t = MAP.ter[i], L = [t ? T[t].n : (MAP.high[i] ? 'Открытое море' : 'Прибрежные воды')];
   if (t && MAP.riv[i]) L.push('река');
-  const g = MAP.gr[i]; if (g) L.push(`угодье «${DATA.GROUNDS[g].n}»: ${g === 'pri' ? 'котика' : 'калана'} ${stockWord(G.gr[g].S)} ${stockArrow(g)}`);
+  const g = MAP.gr[i]; if (g) L.push(`угодье "${DATA.GROUNDS[g].n}": ${g === 'pri' ? 'котика' : 'калана'} ${stockWord(G.gr[g].S)} ${stockArrow(g)}`);
   const s = settAt(x, y); if (s) L.push(`${s.n} (${ownerName(s.o)})`);
   else if (MAP.own && MAP.own[i]) L.push('земли: ' + ownerName(MAP.own[i]));
   const us = unitsAt(x, y).filter(u => u.o !== 'P'); if (us.length && S.vis && S.vis[i]) L.push(us.map(u => `${UT(u).s} (${ownerName(u.o)})`).join(', '));
   return L.join(' · ');
 }
-/* туман — как на старых картах: бумага с штрихом, а не чёрная заливка */
+/* туман - как на старых картах: бумага с штрихом, а не чёрная заливка */
 function fogTile(v) {
   return ART.memo('fog' + v, () => {
     const [c, x] = ART.cv(16, 16), R = ART.R, h = ART.hash;
@@ -455,7 +455,7 @@ function drawMap() {
     const p = r.p[Math.floor(r.p.length * .45)]; if (!p || !inb(p[0], p[1]) || !G.seen[idx(p[0], p[1])] || p[0] < t0x - 2 || p[0] > t1x + 2 || p[1] < t0y || p[1] > t1y) continue;
     lbl.push({ t: r.n, x: Math.round(SX(p[0]) + TS / 2), y: Math.round(SY(p[1]) + TS * .55), c: '#b8d4f0', cls: 'riv' });
   }
-  // угодья: словами и стрелкой, точное число — в режиме бухгалтера
+  // угодья: словами и стрелкой, точное число - в режиме бухгалтера
   const GC = groundCenters();
   for (const g in DATA.GROUNDS) {
     const p = GC[g]; if (!p || p[0] < t0x - 2 || p[0] > t1x + 2 || p[1] < t0y || p[1] > t1y || !G.seen[idx(p[0], p[1])]) continue;
@@ -476,7 +476,7 @@ function drawMap() {
       if (last && pv.yrs[k]) lbl.push({ t: `${pv.yrs[k] + 1} г.`, x: X + 10, y: Y - 10, c: '#f8e050', cls: 'pl' });
     });
   } else if (pv && pv.bad) { const X = SX(pv.tx) + TS / 2, Y = SY(pv.ty) + TS / 2; x.fillStyle = '#e83020'; for (let q = -3; q <= 3; q++) { x.fillRect(X + q, Y + q, 1, 1); x.fillRect(X + q, Y - q, 1, 1); } }
-  // туман: старая бумага с «Землёй неведомой»
+  // туман: старая бумага с "Землёй неведомой"
   let fogN = 0, fx0 = 0, fy0 = 0;
   for (let ty = t0y; ty <= t1y; ty++) for (let tx = t0x; tx <= t1x; tx++) {
     const i = idx(tx, ty), X = SX(tx), Y = SY(ty);
@@ -488,7 +488,7 @@ function drawMap() {
     }
   }
   if (fogN > 12) lbl.push({ t: 'Земля неведомая', x: Math.round(SX(fx0 / fogN) + TS / 2), y: Math.round(SY(fy0 / fogN)), c: '#6a4a20', cls: 'terra' });
-  // картуш — по размеру надписи, чтобы текст не вылезал за рамку на любом шрифте
+  // картуш - по размеру надписи, чтобы текст не вылезал за рамку на любом шрифте
   lbl.push({ t: `Русская Америка, ${G.year}`, x: 26, y: H - 22, c: '#3a2008', cls: 'cart', fixed: 1 });
   setLabels(declutter(lbl));
   const rose = A2f('compass') ? ART.memo('rose', () => ART2.compass()) : null;
@@ -537,7 +537,7 @@ function setLabels(list) {
   });
 }
 
-/* ---------- цикл: анимация 16 кадров/с, прокрутка карты — каждый кадр экрана ---------- */
+/* ---------- цикл: анимация 16 кадров/с, прокрутка карты - каждый кадр экрана ---------- */
 let acc = 0, prevT = 0;
 const mapShown = () => G && S.scr === 'map' && (!S.ov || S.ov.kind === 'none');
 function loop(t) {
@@ -558,7 +558,7 @@ function tick() {
   if (S.tipT > 0 && --S.tipT === 0) hideTip();
 }
 
-/* ---------- ввод: левая — выбрать, правая — назад, колесо — масштаб, пробел — «Зимовать», Esc — закрыть окно ---------- */
+/* ---------- ввод: левая - выбрать, правая - назад, колесо - масштаб, пробел - "Зимовать", Esc - закрыть окно ---------- */
 function bindInput() {
   const ptrs = new Map(); let drag = null, pinch = null;
   const tileAt = e => { const r = MC.getBoundingClientRect(), vx = (e.clientX - r.left) * S.mapW / r.width, vy = (e.clientY - r.top) * S.mapH / r.height; return [Math.floor((vx / S.zoom + S.cam.x) / 16), Math.floor((vy / S.zoom + S.cam.y) / 16), vx, vy]; };
@@ -654,7 +654,7 @@ function tapTile(x, y, touch) {
   if (mine.length && !(near && !UT(u).ship && boardable(u, x, y))) { const best = mine.find(o => needsOrders(o) && !UT(o).ship) || mine.find(needsOrders) || mine[0]; return select(best, true); }
   if (!u || u.loc !== 'map') {
     if (s && s.o === 'P' && G.C[s.id]) return openCity(s);
-    if (s && s.o === 'P') return toast(`${s.n}: ${{ odn: 'одиночка — торговец в селении, без сетки', art: 'сезонный промысловый стан', red: 'редут' }[s.k] || 'пост'}`, 60);
+    if (s && s.o === 'P') return toast(`${s.n}: ${{ odn: 'одиночка - торговец в селении, без сетки', art: 'сезонный промысловый стан', red: 'редут' }[s.k] || 'пост'}`, 60);
     if (s && isNat(s.o) && G.pw[s.o].met) return openPeoples(s.o);
     return refresh();
   }
@@ -663,7 +663,7 @@ function tapTile(x, y, touch) {
     if (interactable(u, x, y)) return interact(u, x, y);
     if (UT(u).ship && MAP.ter[idx(x, y)] && !(s && s.o === 'P')) return aboard(u).length ? disembarkAll(u, x, y) : toast('Судно не ходит по суше. Пассажиров нет.');
   }
-  if (touch && !near && !(S.pend && S.pend[0] === x && S.pend[1] === y)) { S.pend = [x, y]; S.prev = prevPath(u, x, y); toast(S.prev.bad ? 'Туда не пройти' : 'Коснитесь ещё раз — идти', 30); return; }
+  if (touch && !near && !(S.pend && S.pend[0] === x && S.pend[1] === y)) { S.pend = [x, y]; S.prev = prevPath(u, x, y); toast(S.prev.bad ? 'Туда не пройти' : 'Коснитесь ещё раз - идти', 30); return; }
   S.pend = null;
   goTo(u, x, y);
 }
@@ -705,7 +705,7 @@ function disembarkAll(sh, x, y) {
 function interact(u, x, y) {
   const s = settAt(x, y), oth = unitsAt(x, y).filter(o => o.o !== 'P'), ut = UT(u);
   const tgt = oth.length ? oth[0].o : s ? s.o : null;
-  if (isFor(tgt)) return toast(`${ownerName(tgt)}: с державами мир — проход закрыт`);
+  if (isFor(tgt)) return toast(`${ownerName(tgt)}: с державами мир - проход закрыт`);
   if (u.mv <= 0) return toast('Ходов больше нет');
   if (!isNat(tgt)) return;
   if (ut.ship) return toast('Суда не воюют на суше');
@@ -721,15 +721,15 @@ function visit(u, s) {
   let txt = `${s.n}, земля народа ${PW[k].n}. Старейшины выходят навстречу и ведут ваших людей к огню.`;
   if (!p.vis[s.id]) {
     p.vis[s.id] = 1;
-    if (u.t === 'exp' || u.t === 'tolm') { if (rnd() < .5) { reveal(s.x, s.y, 5); txt += ' Старики чертят угольком на шкуре реки и перевалы — на вашей карте прибавилось берегов.'; } else { relAdd(k, 6); txt += ' Говорили долго, ели из одного котла. Расстались теплее, чем встретились.'; } }
+    if (u.t === 'exp' || u.t === 'tolm') { if (rnd() < .5) { reveal(s.x, s.y, 5); txt += ' Старики чертят угольком на шкуре реки и перевалы - на вашей карте прибавилось берегов.'; } else { relAdd(k, 6); txt += ' Говорили долго, ели из одного котла. Расстались теплее, чем встретились.'; } }
     else { relAdd(k, 2); txt += ' Поменялись табаком и юколой, разошлись миром.'; }
   } else txt += ' Вас здесь уже знают в лицо.';
   updateMet(); refresh();
   const meet = typeof audById === 'function' && !audState().seen['meet_' + k] && audById('meet_' + k);
   dlg({ title: s.n, por: PW[k].por, text: txt + (meet ? '<br>Старший тойон готов говорить с вами сам.' : ''), opts: [meet ? { n: 'Говорить с тойоном', fn: () => openAud('meet_' + k, { k }) } : { n: 'Договариваться', sub: 'народы и договорённости', fn: () => openPeoples(k) }, { n: 'Идти дальше', fn: () => autoNext() }] });
-  if (first) G.log.push(`${G.year}: первая встреча — ${PW[k].n}`);
+  if (first) G.log.push(`${G.year}: первая встреча - ${PW[k].n}`);
 }
-/* шансы словами: «Шансы скверные (31%)» */
+/* шансы словами: "Шансы скверные (31%)" */
 const ODDS0 = [[.8, 'превосходные', 'Сомнём их. Только прикажите.'], [.6, 'хорошие', 'Дело верное, если порох не отсырел.'], [.45, 'равные', 'Как кости лягут.'], [.25, 'скверные', 'Потеряем людей. Подумайте ещё.'], [0, 'безнадёжные', 'Это не бой, это похороны.']];
 function oddsLabel(p) {
   let L = ODDS0;
@@ -741,8 +741,8 @@ function attackDlg(u, x, y) {
   const s = settAt(x, y), defs = unitsAt(x, y).filter(o => o.o !== u.o), d = bestDef(defs, u, x, y), o = odds(u, d, x, y), tgt = d ? d.o : s.o;
   const nmT = d ? `${UT(d).s} (${ownerName(d.o)})` : `${s.n} (${ownerName(s.o)})`, ol = oddsLabel(o.p);
   let warn = '';
-  if (isNat(tgt)) { if (G.pw[tgt].rel >= 20) warn += `<br><span class=bad>Первый выстрел — и ${PW[tgt].n} станут врагами. Такое не забывают поколениями.</span>`; if (s && !d) warn += '<br><span class=bad>В селении женщины и дети. Сожжёте — об этом напишут ревизоры и будут помнить, когда про меха все забудут.</span>'; }
-  dlg({ title: 'Атака', por: 'officer', text: `${UT(u).s} против: ${nmT}.<br>Командир прикидывает: <b>шансы ${ol.n}</b>${S.acct ? ` (${Math.round(o.p * 100)}%)` : ''}.<br><i class=say>«${ol.say}»</i>` + (S.acct ? `<br><span class=dim>сила ${o.A.toFixed(1)} против ${o.D.toFixed(1)}<br>${o.ml.map(m => '· ' + m).join('<br>')}</span>` : '') + warn,
+  if (isNat(tgt)) { if (G.pw[tgt].rel >= 20) warn += `<br><span class=bad>Первый выстрел - и ${PW[tgt].n} станут врагами. Такое не забывают поколениями.</span>`; if (s && !d) warn += '<br><span class=bad>В селении женщины и дети. Сожжёте - об этом напишут ревизоры и будут помнить, когда про меха все забудут.</span>'; }
+  dlg({ title: 'Атака', por: 'officer', text: `${UT(u).s} против: ${nmT}.<br>Командир прикидывает: <b>шансы ${ol.n}</b>${S.acct ? ` (${Math.round(o.p * 100)}%)` : ''}.<br><i class=say>"${ol.say}"</i>` + (S.acct ? `<br><span class=dim>сила ${o.A.toFixed(1)} против ${o.D.toFixed(1)}<br>${o.ml.map(m => '· ' + m).join('<br>')}</span>` : '') + warn,
     opts: [{ n: 'В атаку!', sub: 'назад дороги не будет', fn: () => { const r = doAttack(u, x, y); sfx(r.win ? 'win' : 'lose'); updateMet(); dlg({ title: r.win ? 'Поле за нами' : 'Отбиты', por: 'officer', text: r.msg + (G.yr.dead && G.yr.dead.length ? `<br><span class=dim>Погибли: ${G.yr.dead.slice(-3).join(', ')}</span>` : ''), opts: [{ n: 'Дальше', fn: () => autoNext() }] }); } }, { n: 'Отставить' }] });
 }
 function runGotos() {
@@ -780,7 +780,7 @@ function nextDlg() {
 function endTurn(force) {
   if (!G || S.cur || S.moving || G.over) return;
   const w = mailWait();
-  if (w && !force) return dlg({ title: 'Письма без ответа', por: 'prikaz', text: `На столе ${w === 1 ? 'лежит письмо' : `лежат ${cnt(w, 'письмо', 'письма', 'писем')}`} без ответа. Уйдёте зимовать — секретарь ответит сам: вежливо, уклончиво и не так, как ответили бы вы. Адресаты такое замечают.`, opts: [{ n: 'Сесть за почту', fn: () => openMail(G.mail.findIndex(m => m.wait && !m.done)) }, { n: 'Пусть пишет секретарь', sub: 'зимовать сейчас', fn: () => endTurn(true) }, { n: 'Ещё подумаю' }] });
+  if (w && !force) return dlg({ title: 'Письма без ответа', por: 'prikaz', text: `На столе ${w === 1 ? 'лежит письмо' : `лежат ${cnt(w, 'письмо', 'письма', 'писем')}`} без ответа. Уйдёте зимовать - секретарь ответит сам: вежливо, уклончиво и не так, как ответили бы вы. Адресаты такое замечают.`, opts: [{ n: 'Сесть за почту', fn: () => openMail(G.mail.findIndex(m => m.wait && !m.done)) }, { n: 'Пусть пишет секретарь', sub: 'зимовать сейчас', fn: () => endTurn(true) }, { n: 'Ещё подумаю' }] });
   closeMenu(); S.pend = null; S.prev = null;
   winterScene(() => {
     closeOv();
@@ -795,8 +795,8 @@ function endTurn(force) {
     refresh();
   });
 }
-/* казначей вместо системной строки «Не хватает денег» */
-function poorTxt(need) { const L = TX.POOR || ['Казначей разводит руками: в сундуке {есть} {деньги}, а вы просите {нужно}. Кредит Правления — до {кредит}.']; return fmt(pickT(L, need + (G ? G.year : 0)), { 'есть': String(Math.max(0, Math.round(G ? G.gold : 0))), 'нужно': String(need), 'кредит': String(G ? credit() : -500) }); }
+/* казначей вместо системной строки "Не хватает денег" */
+function poorTxt(need) { const L = TX.POOR || ['Казначей разводит руками: в сундуке {есть} {деньги}, а вы просите {нужно}. Кредит Правления - до {кредит}.']; return fmt(pickT(L, need + (G ? G.year : 0)), { 'есть': String(Math.max(0, Math.round(G ? G.gold : 0))), 'нужно': String(need), 'кредит': String(G ? credit() : -500) }); }
 function postYear() {
   runGotos();
   save(true);
@@ -847,7 +847,7 @@ function startGame(mode) {
   G.wn = { y: G.year, evs: yearEvents(), news: yearNews(), disc: [], urg: urgentScan(), exp: [], pets: [], dem: [], anger: [] };
   buildMail(G.wn, true);
   const P = TX.PROLOGUE || {};
-  dlg({ title: P.t || 'Лето 1799 года', img: A2f('epi', 'city', 160, 96) || null, imgW: 80, imgH: 48, por: 'baranov', wide: 1, text: fmt(P.x || 'Кадьяк, Павловская гавань. Вы — главный правитель Русской Америки.') + (P.how ? '<div class=howto>' + P.how.map(h => `<div>· ${h}</div>`).join('') + '</div>' : ''), opts: [{ n: P.go || 'За работу' }] });
+  dlg({ title: P.t || 'Лето 1799 года', img: A2f('epi', 'city', 160, 96) || null, imgW: 80, imgH: 48, por: 'baranov', wide: 1, text: fmt(P.x || 'Кадьяк, Павловская гавань. Вы - главный правитель Русской Америки.') + (P.how ? '<div class=howto>' + P.how.map(h => `<div>· ${h}</div>`).join('') + '</div>' : ''), opts: [{ n: P.go || 'За работу' }] });
   S.seen = S.seen || {}; S.seen.h_map = 1;
   refresh(); fit();
 }

@@ -1,7 +1,7 @@
 'use strict';
 /* ================= СОБЫТИЯ, ВЕСТИ, ОТКРЫТИЯ И КНИГА УКАЗОВ =================
-   Все данные — декларативные (decrees.js, evdata.js): условия cond и эффекты e из общего словаря.
-   Особая механика — хуки sp (petersburg.js). */
+   Все данные - декларативные (decrees.js, evdata.js): условия cond и эффекты e из общего словаря.
+   Особая механика - хуки sp (petersburg.js). */
 const DEC_ = () => (typeof DECREES !== 'undefined' && DECREES.LIST) || [];
 const EVD_ = () => (typeof EVD !== 'undefined' ? EVD : { HIST: [], RND: [], NEWS: [], DISC: [] });
 const decById = id => DEC_().find(d => d.id === id);
@@ -37,7 +37,7 @@ function condOK(c) {
   if (c.trait && !hasTrait(c.trait)) return false;
   return true;
 }
-/* связка «Британский щит»: «Порто-франко» требует 6 очков вместо 8; «Своя река»: договор народов при 6 */
+/* связка "Британский щит": "Порто-франко" требует 6 очков вместо 8; "Своя река": договор народов при 6 */
 function pathNeed(k, n) { if (k === 'V' && n === 8 && G.flags.shield) return 6; if (k === 'S' && n === 8 && G.flags.ownRiver && G.year >= 1917) return 6; return n; }
 const condAny = (c, any) => condOK(c) && (!any || any.some(condOK));
 /* проверка обещаний и требований: 'bld:shkola' 'rel:tl_sitka>=60' 'food>=6' 'dec:d22' 'flag:x' 'nodec:d4' 'order>=50' */
@@ -128,7 +128,7 @@ function yearEvents() {
     if (!evAvail(e)) continue;
     G.fired[e.id] = y; out.push(inst(e));
   }
-  // одно случайное событие за зимовку, одно и то же — не чаще раза в 5 лет
+  // одно случайное событие за зимовку, одно и то же - не чаще раза в 5 лет
   if (y > 1799 && rnd() < .65) {
     const pool = (E.RND || []).filter(e => (!e.from || y >= e.from) && (!e.to || y <= e.to) && (G.cool[e.id] || 0) <= y && evAvail(e));
     let w = pool.reduce((a, e) => a + (e.w || 1), 0), r = rnd() * w;
@@ -140,7 +140,7 @@ function yearEvents() {
 const evById = id => { const E = EVD_(); return (E.HIST || []).find(e => e.id === id) || (E.RND || []).find(e => e.id === id) || (typeof EVX !== 'undefined' && EVX[id]) || null; };
 function inst(e, ctx) { const c = ctx || evCtx(e); if (e.on) e.on(G, c); if (e.sp) runSP(e.sp, c, e); if (e.chr) G.log.push(`${G.year}: ${fmt(e.chr, c.ex)}`); if (e.news) news(fmt(e.news, c.ex)); return { e, c }; }
 function runSP(sp, c, src) { if (typeof SP !== 'undefined' && SP[sp]) { try { return SP[sp](c, src) || ''; } catch (er) { console.error(er); } } return ''; }
-/* вести из-за рубежа: строки газеты; до телеграфа — с опозданием на год */
+/* вести из-за рубежа: строки газеты; до телеграфа - с опозданием на год */
 function yearNews() {
   const out = [], y = G.year, E = EVD_();
   for (const n of E.NEWS || []) {
@@ -161,7 +161,7 @@ function discYear() {
     if (y < d.y - early) continue;
     G.discQ.push({ id: d.id, y, free: d.y + 8 }); out.push(d);
   }
-  // подождать: через 5–10 лет новинка приходит сама
+  // подождать: через 5-10 лет новинка приходит сама
   for (const q of [...G.discQ]) if (y >= q.free) { gainDisc(q.id); news(`Новинка добралась до колонии сама: ${(discById(q.id) || { n: q.id }).n.toLowerCase()}.`); }
   return out;
 }
@@ -169,7 +169,7 @@ const discById = id => (EVD_().DISC || []).find(d => d.id === id);
 function gainDisc(id) {
   if (G.disc[id]) return; G.disc[id] = G.year;
   G.discQ = (G.discQ || []).filter(q => q.id !== id);
-  const d = discById(id); if (d && d.e) { ESRC = `открытие «${d.n}»`; applyE(d.e); ESRC = ''; }
+  const d = discById(id); if (d && d.e) { ESRC = `открытие "${d.n}"`; applyE(d.e); ESRC = ''; }
   if (id === 'krug') G.flags.krug = G.flags.krug || G.year;
   if (id === 'telegraph' || id === 'cable') G.flags.telegraphW = 1;
 }
@@ -203,13 +203,13 @@ function repYear(d) {
 function decStatus(d) {
   if (G.closedD && G.closedD[d.id]) return ['вопрос снят другим указом', 'lk'];
   const s = G.signed[d.id];
-  if (s !== undefined && !(d.repeat && repYear(d))) { const o = optOf(d, s); return [`решено${G.sy[d.id] ? ' в ' + G.sy[d.id] : ''}: «${o ? o.n : s}»`, 'ok']; }
+  if (s !== undefined && !(d.repeat && repYear(d))) { const o = optOf(d, s); return [`решено${G.sy[d.id] ? ' в ' + G.sy[d.id] : ''}: "${o ? o.n : s}"`, 'ok']; }
   if (decAvail(d)) { const u = (G.urg || []).find(q => q.id === d.id); if (u) return [`не ждёт: решить до зимы ${u.due}`, 'urg']; return G.seals > 0 ? ['ждёт вашей печати', 'op'] : ['ждёт; печать вернут весной', 'av']; }
   if ((d.tier >= 4 || (d.cond && d.cond.alt)) && !G.alt) return ['если колония переживёт 1867 год', 'lk'];
   if (G.year < d.y) return [`не раньше ${d.y} года`, 'lk'];
   return ['время этого вопроса ещё не пришло', 'lk'];
 }
-/* почему нельзя подписать — строка вместо серой кнопки */
+/* почему нельзя подписать - строка вместо серой кнопки */
 function signWhy(d, o) {
   if (G.signed[d.id] !== undefined && !(d.repeat && repYear(d))) return `Уже решено в ${G.sy[d.id] || G.year} году`;
   if (!decAvail(d)) return decStatus(d)[0];
@@ -221,8 +221,8 @@ function signWhy(d, o) {
 function needTxt(c) {
   if (!c) return '';
   const L = [];
-  if (c.path) for (const k in c.path) L.push(`дальше пройти по пути «${DATA.PATHS[k].n}»${typeof S !== 'undefined' && S.acct ? ` (${G.paths[k]} из ${pathNeed(k, c.path[k])})` : ''}`);
-  if (c.dec) for (const id in c.dec) { const d = decById(id), o = d && optOf(d, c.dec[id]); L.push(o ? `вариант «${o.n}» в указе «${d.t}»` : `указ «${d ? d.t : id}»`); }
+  if (c.path) for (const k in c.path) L.push(`дальше пройти по пути "${DATA.PATHS[k].n}"${typeof S !== 'undefined' && S.acct ? ` (${G.paths[k]} из ${pathNeed(k, c.path[k])})` : ''}`);
+  if (c.dec) for (const id in c.dec) { const d = decById(id), o = d && optOf(d, c.dec[id]); L.push(o ? `вариант "${o.n}" в указе "${d.t}"` : `указ "${d ? d.t : id}"`); }
   if (c.trust) L.push(`больше доверия Петербурга${typeof S !== 'undefined' && S.acct ? ` (${c.trust[0]}+)` : ''}`);
   if (c.flag) L.push(c.flag === 'profit5' ? 'пять прибыльных лет подряд' : 'особый случай');
   if (c.bld) L.push(`здание: ${[].concat(c.bld).map(t => BL[t] ? BL[t].n.toLowerCase() : t).join(', ')}`);
@@ -233,7 +233,7 @@ function signDecree(d, k, auto) {
   const o = optOf(d, k); if (!o) return '';
   const urg = d.urgent || (G.urg || []).some(q => q.id === d.id);
   if (!urg && !auto) G.seals = Math.max(0, G.seals - 1);
-  ESRC = `указ «${d.t}»`;
+  ESRC = `указ "${d.t}"`;
   applyE(o.e);
   if (o.path) for (const p in o.path) addPath(p, o.path[p]);
   if (o.fac) for (const f in o.fac) facAdd(f === 'all' ? 'all' : f, o.fac[f] * 5);
@@ -246,25 +246,25 @@ function signDecree(d, k, auto) {
   if (d.repeat) { const ry = repYear(d) || G.year; (G.rep = G.rep || {})[d.id] = ((G.rep[d.id]) || []).concat(ry); }
   G.urg = (G.urg || []).filter(q => q.id !== d.id);
   G.lastDec = G.year;
-  G.log.push(`${G.year}: указ «${d.t}» — ${o.n}${auto ? ' (по истечении срока)' : ''}`);
-  const cm = checkCombos(); if (cm.length) r += (r ? ' ' : '') + cm.map(c => `Два указа сошлись — «${c.n}»: ${c.text}.`).join(' ');
+  G.log.push(`${G.year}: указ "${d.t}" - ${o.n}${auto ? ' (по истечении срока)' : ''}`);
+  const cm = checkCombos(); if (cm.length) r += (r ? ' ' : '') + cm.map(c => `Два указа сошлись - "${c.n}": ${c.text}.`).join(' ');
   decVoices(d, o);
   return r;
 }
 /* вожаки одной фразой комментируют решение в газете */
 function decVoices(d, o) {
   const F = (typeof TX !== 'undefined' && TX.FAC) || {}; const L = [];
-  for (const f in o.fac || {}) { const v = o.fac[f], T0 = F[f]; if (!T0 || !T0.say || !G.fl[f]) continue; const a = v > 0 ? T0.say.up : T0.say.down; if (a && a.length) L.push(`${G.fl[f].name} (${DATA.FACSH[f]}): «${a[(G.year + f.length) % a.length]}»`); if (L.length >= 2) break; }
+  for (const f in o.fac || {}) { const v = o.fac[f], T0 = F[f]; if (!T0 || !T0.say || !G.fl[f]) continue; const a = v > 0 ? T0.say.up : T0.say.down; if (a && a.length) L.push(`${G.fl[f].name} (${DATA.FACSH[f]}): "${a[(G.year + f.length) % a.length]}"`); if (L.length >= 2) break; }
   if (L.length) (G.voices = G.voices || []).push([G.year, d.t, L]);
 }
 function revokeDecree(d) {
   if (d.lock || (optOf(d, G.signed[d.id]) || {}).lock) return 'Указ под замком: отменить нельзя';
   if (G.seals <= 0) return 'Нужна печать, а её вернут только весной';
   const o = optOf(d, G.signed[d.id]); G.seals--;
-  if (o && o.e && o.e.mod) for (const k in o.e.mod) addMod(k, -o.e.mod[k], `отмена указа «${d.t}»`);
+  if (o && o.e && o.e.mod) for (const k in o.e.mod) addMod(k, -o.e.mod[k], `отмена указа "${d.t}"`);
   delete G.signed[d.id]; G.order = clamp(G.order - 5, 0, 100);
   (G.revoked = G.revoked || {})[d.id] = G.year;
-  G.log.push(`${G.year}: отменён указ «${d.t}»`);
+  G.log.push(`${G.year}: отменён указ "${d.t}"`);
   return '';
 }
 /* связки: вместе два варианта дают бонус или ловушку */
@@ -274,8 +274,8 @@ function checkCombos() {
   for (const c of CB) {
     if (G.combo[c.id]) continue;
     if (!c.need.every(([id, k]) => G.signed[id] === k)) continue;
-    G.combo[c.id] = G.year; ESRC = `связка «${c.n}»`; applyE(c.e); if (c.hook) runSP('combo_' + c.hook, {}, c); ESRC = '';
-    G.log.push(`${G.year}: связка «${c.n}»`); out.push(c);
+    G.combo[c.id] = G.year; ESRC = `связка "${c.n}"`; applyE(c.e); if (c.hook) runSP('combo_' + c.hook, {}, c); ESRC = '';
+    G.log.push(`${G.year}: связка "${c.n}"`); out.push(c);
   }
   return out;
 }
@@ -285,7 +285,7 @@ function comboHint(d, o) {
   for (const c of CB) { if (G.combo && G.combo[c.id]) continue; const mine = c.need.find(([id, k]) => id === d.id && k === o.k); if (!mine) continue; const rest = c.need.filter(q => q !== mine); if (rest.every(([id, k]) => G.signed[id] === k)) L.push(c); }
   return L;
 }
-/* срочные указы: таймер в годах; если не подписать — сработает худший вариант */
+/* срочные указы: таймер в годах; если не подписать - сработает худший вариант */
 function urgentScan() {
   const out = [];
   for (const d of DEC_()) {
@@ -317,8 +317,8 @@ function finalReady(k) {
 const anyFinal = () => DATA.PKEYS.find(finalReady) || null;
 function signFinal(k) {
   const F = DECREES.FINALS[k]; G.finalSigned = k; G.finalY = G.year;
-  ESRC = `финальный указ «${F.t}»`; applyE(F.e); ESRC = '';
+  ESRC = `финальный указ "${F.t}"`; applyE(F.e); ESRC = '';
   if (typeof SP !== 'undefined' && SP['final_' + k]) SP['final_' + k]({});
-  G.log.push(`${G.year}: финальный указ — ${F.t}`); manorGrant('final');
+  G.log.push(`${G.year}: финальный указ - ${F.t}`); manorGrant('final');
 }
 const pathLead = () => { let b = null, bv = 0; for (const k of DATA.PKEYS) if (G.paths[k] > bv) { bv = G.paths[k]; b = k; } return b; };

@@ -2,7 +2,7 @@
 /* ================= АУДИЕНЦИИ =================
    Собеседник по пояс на фоне своего места, реплика печатается по буквам, настроение видно лицом.
    Строение: приветствие по памяти → дело → уступить / торговаться / отказать → четвёртый ответ от черты правителя или толмача.
-   Не больше двух в год (плюс срочные по сюжету). Без толмача часть реплик скрыта за «…». */
+   Не больше двух в год (плюс срочные по сюжету). Без толмача часть реплик скрыта за "…". */
 const AUD_MAX_Y = 2;
 const audList = () => (Array.isArray(TX.AUD) ? TX.AUD : []);
 const audById = id => audList().find(a => a.id === id);
@@ -54,9 +54,9 @@ function audChips(o) {
 function audChoose(a, c, i, silent) {
   const o = a.opts[i]; if (!o) return '';
   const w = audWho(a, c), k = w.k, A = audState(); let extra = '';
-  ESRC = `аудиенция «${a.t}»`;
+  ESRC = `аудиенция "${a.t}"`;
   applyE(o.e, { pw: k, ex: audEx(a, c) });
-  if (o.agree && k && G.pw[k] && !G.pw[k].ag[o.agree]) { G.pw[k].ag[o.agree] = G.year; const A0 = DATA.AGREE.find(q => q.k === o.agree); extra += ` Договорились: «${A0 ? A0.n : o.agree}».`; manorGrant('ag_' + k); if (o.agree === 'torg' || o.agree === 'cerem') addPath('S', 1); }
+  if (o.agree && k && G.pw[k] && !G.pw[k].ag[o.agree]) { G.pw[k].ag[o.agree] = G.year; const A0 = DATA.AGREE.find(q => q.k === o.agree); extra += ` Договорились: "${A0 ? A0.n : o.agree}".`; manorGrant('ag_' + k); if (o.agree === 'torg' || o.agree === 'cerem') addPath('S', 1); }
   if (o.promise) addPromise(o.promise, { pw: k, ex: audEx(a, c) });
   const hit = o.risk && rnd() < o.risk.p; if (hit) { applyE(o.risk.e, { pw: k }); extra += ' ' + fmt(o.risk.t || '', audEx(a, c)); }
   if (o.sp) extra += ' ' + (runSP(o.sp, { pw: k }, a) || '');
@@ -68,7 +68,7 @@ function audChoose(a, c, i, silent) {
   ESRC = '';
   A.seen[a.id] = { y: G.year, o: i };
   if (k) (G.pw[k].mem = G.pw[k].mem || []);
-  G.log.push(`${G.year}: аудиенция «${fmt(a.t, audEx(a, c))}» — ${o.n}`);
+  G.log.push(`${G.year}: аудиенция "${fmt(a.t, audEx(a, c))}" - ${o.n}`);
   if (!silent) sfx('quill');
   return (fmt(o.reply || '', audEx(a, c)) + extra).trim();
 }
@@ -113,7 +113,7 @@ function audAuto(m) {
   const c = unpackC(m.c); let i = a.opts.findIndex(o => o.defer); if (i < 0) i = a.opts.length - 1;
   m.ans = a.opts[i].n; m.res = audChoose(a, c, i, true); m.done = 1; m.read = 1;
   const k = audWho(a, c).k; if (k && i === a.opts.length - 1) { relAdd(k, -2); G.pw[k].mem.push([G.year, 'правитель не принял старейшин']); }
-  news(`Аудиенция «${fmt(a.t, audEx(a, c))}» не состоялась: секретарь ответил за правителя.`);
+  news(`Аудиенция "${fmt(a.t, audEx(a, c))}" не состоялась: секретарь ответил за правителя.`);
 }
 
 /* ---------- экран аудиенции ---------- */
@@ -149,7 +149,7 @@ function drawAud(o) {
     }
     side.append(box);
   } else {
-    side.append(el('p', 'mans', `Вы: «${V.ans}»`));
+    side.append(el('p', 'mans', `Вы: "${V.ans}"`));
     const r = el('p', 'asay'); V.repEl = r; side.append(r);
     side.append(btn('Удалиться', () => audLeave(), 'g'));
   }
@@ -198,8 +198,8 @@ function audMailPage(pg, m) {
   const a = audById(m.id); if (!a) { pg.append(el('p', null, 'Посыльный не дождался ответа.')); m.done = 1; return; }
   const c = unpackC(m.c), w = audWho(a, c);
   pg.append(el('div', 'mhd', pic(por(w.por), 32, 38, 'mpor'), el('div', null, el('b', null, fmt(a.t, audEx(a, c))), el('div', 'dim', `${w.name} · ${m.y}${m.urg ? ' · ждут сейчас' : ''}`))));
-  if (m.done) { pg.append(el('p', 'mans', `Ответ: «${m.ans}»`)); if (m.res) pg.append(el('p', null, m.res)); return; }
+  if (m.done) { pg.append(el('p', 'mans', `Ответ: "${m.ans}"`)); if (m.res) pg.append(el('p', null, m.res)); return; }
   pg.append(el('p', null, w.t === 'pw' ? 'Посланцы ждут у ворот палисада и просят правителя выйти к ним.' : 'Посетитель ждёт в приёмной.'));
   pg.append(btn('Принять', () => openAud(m.id, c, m), 'g'));
-  pg.append(el('div', 'dim', 'Не примете до зимовки — к гостю выйдет секретарь. Такое запоминают.'));
+  pg.append(el('div', 'dim', 'Не примете до зимовки - к гостю выйдет секретарь. Такое запоминают.'));
 }

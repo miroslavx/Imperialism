@@ -558,7 +558,7 @@ b{font-weight:400;color:#f8e050}
 .cside{line-height:1.1;padding:3px}
 .cside b{color:#f8e050}
 
-/* диалоги: рамка эпохи, тень, «выпрыгивание» по кадрам */
+/* диалоги: рамка эпохи, тень, "выпрыгивание" по кадрам */
 #dlgs{background:repeating-conic-gradient(rgba(0,0,0,.5) 0 25%,transparent 0 50%) 0 0/2px 2px}
 .dlg{width:258px;padding:2px;border:7px solid #5a3416;border-image:var(--frame) 8 round;image-rendering:pixelated;box-shadow:3px 3px 0 1px rgba(0,0,0,.6);animation:pop .16s steps(4)}
 .dlg.wide{width:346px}
@@ -576,7 +576,7 @@ b{font-weight:400;color:#f8e050}
 .dx .tr{padding:0 1px}
 .dx .lede{font-style:italic;color:#4a3a20;margin-bottom:3px}
 
-/* страницы «на бумаге» */
+/* страницы "на бумаге" */
 .page{line-height:1.12;box-shadow:inset 0 0 0 1px rgba(255,250,230,.4),inset 0 0 16px rgba(120,80,30,.2)}
 .pt.big{text-shadow:1px 1px 0 rgba(255,250,230,.7);letter-spacing:0}
 .pt.big::after{content:'';display:block;height:3px;margin:2px auto 0;width:70%;background:linear-gradient(90deg,transparent,#8a1a08 20% 80%,transparent) 0 0/100% 1px no-repeat,linear-gradient(90deg,transparent,#b89458 30% 70%,transparent) 0 2px/100% 1px no-repeat}

@@ -37,7 +37,7 @@ function cityCanvas(C, V, f, winterT, full) {
     if (img) x.drawImage(img, b.x * 16, b.y * 16 + (d.h * 16 - img.height), img.width, img.height);
     if (b.fresh && b.y0 === G.year) { x.fillStyle = 'rgba(200,170,110,.5)'; for (let k = 0; k < 6; k++) x.fillRect(b.x * 16 + ((k * 5 + f) % (d.w * 16)), b.y * 16 + d.h * 16 - 3, 2, 2); }
   }
-  // дым из труб: работает — дымит
+  // дым из труб: работает - дымит
   for (const b of C.bl) if (bState(b) === 0 && ['izba', 'banya', 'kuzn', 'liteyn', 'solovar', 'kirp', 'verf', 'ugol', 'konserv', 'elektro', 'lesop'].includes(b.t) && (b.t !== 'izba' || (b.pop || 0) > 0)) { const sm = A2f('smoke', (f >> 1) + b.x * 3 + b.y); if (sm) x.drawImage(sm, b.x * 16 + 8, b.y * 16 - 8); }
   // жители идут от дома к работе
   if (V && V.walk) for (const w of V.walk) { const img = ART.walker ? ART.walker(w.k, (f >> 1) & 3) : null; if (img) { const t = ((f + w.ph) % w.len) / w.len, pp = t < .5 ? t * 2 : 2 - t * 2, px = w.a[0] + (w.b[0] - w.a[0]) * pp, py = w.a[1] + (w.b[1] - w.a[1]) * pp; x.drawImage(img, Math.round(px * 16 + 4), Math.round(py * 16 + 2)); } }
@@ -71,7 +71,7 @@ function paintCity(V, img) {
   const SX = a => (a * 16 - V.cam.x) * Z, SY = b => (b * 16 - V.cam.y) * Z, TS = 16 * Z;
   // граница участка ступени
   const a = C.area; x.strokeStyle = 'rgba(248,224,80,.55)'; x.setLineDash([2, 2]); x.strokeRect(SX(a[0]) + .5, SY(a[1]) + .5, (a[2] - a[0] + 1) * TS - 1, (a[3] - a[1] + 1) * TS - 1); x.setLineDash([]);
-  // слой нужд: зелёный — всё есть, жёлтый — не хватает одного, красный — съезжают
+  // слой нужд: зелёный - всё есть, жёлтый - не хватает одного, красный - съезжают
   if (V.layer === 'need') for (const b of C.bl) if (b.t === 'izba') { const lv = b.lvl || 1, nx = Math.min(lv + 1, 4), bad = unmet(C, b, lv), up = tierAllowed(nx) ? unmet(C, b, nx) : []; x.fillStyle = bad.length || b.bad ? 'rgba(230,40,20,.55)' : up.length === 1 ? 'rgba(240,200,40,.5)' : 'rgba(60,200,60,.45)'; x.fillRect(SX(b.x), SY(b.y), TS, TS); }
   if (V.layer === 'fire') for (const b of C.bl) { if (isStone(b) || b.t === 'dom') continue; const d = BL[b.t], n = bNear(C, b, q => !isStone(q) && q.t !== 'dom').length; x.fillStyle = n >= 3 ? 'rgba(255,40,10,.55)' : n ? 'rgba(255,150,20,.45)' : 'rgba(255,220,80,.25)'; x.fillRect(SX(b.x), SY(b.y), d.w * TS, d.h * TS); }
   // предпросмотр стройки: силуэт, радиус услуги, галочки на домах
@@ -116,7 +116,7 @@ function drawCity(o) {
       const it = el('div', { cls: 'ribi' + (V.mode === t ? ' on' : '') + (early || nf ? ' dis' : ''), title: d.n, on: () => { if (early) { toast(`${d.n}: мастеров и чертежей ждать до ${d.from} года`, 70); sfx('error'); return; } if (nf) { toast(`${d.n}: сначала нужен указ в Книге`, 70); sfx('error'); return; } V.mode = V.mode === t ? null : t; V.sel = null; V.pv = null; V.cellSel = null; sfx('click'); redraw(); } }, bpic(t));
       rib.append(it);
     }
-  } else rib.append(el('span', 'dim', V.tab === 'folk' ? ' Кто живёт в городе и чего им недостаёт — справа.' : V.tab === 'store' ? ' Что лежит на складах — справа.' : ' Кого нанять и какое судно заложить — справа.'));
+  } else rib.append(el('span', 'dim', V.tab === 'folk' ? ' Кто живёт в городе и чего им недостаёт - справа.' : V.tab === 'store' ? ' Что лежит на складах - справа.' : ' Кого нанять и какое судно заложить - справа.'));
   scr.append(rib);
   o.append(scr);
   paintCity(V, cityCanvas(C, V, S.f));
@@ -161,11 +161,11 @@ function cityTap(V, x, y, mouse) {
   if (b && b.t === 'dom') { sfx('page'); return openManor(); }
   sfx('click'); redraw();
 }
-/* люди на работе словами: «один работник из промышленников» */
+/* люди на работе словами: "один работник из промышленников" */
 const TIERG = ['', 'промышленников', 'мастеровых', 'креолов-служащих', 'чиновников', 'рабочих'];
 const jobsTxt = j => `${cnt(j.n, 'работник', 'работника', 'работников')} из ${TIERG[j.t] || 'жителей'}`;
 const loreOf = d => (d && d.lore) || {};
-const SHOPW = { 1: 'в лавке берут только соль да табак', 2: 'в лавку заходят понемногу', 4: 'в лавке — хорошие покупатели', 8: 'лавка живёт их кошельком' };
+const SHOPW = { 1: 'в лавке берут только соль да табак', 2: 'в лавку заходят понемногу', 4: 'в лавке - хорошие покупатели', 8: 'лавка живёт их кошельком' };
 function citySide(box, V) {
   const { s, C } = V;
   const sec = t => box.append(el('div', 'sub2', t));
@@ -174,7 +174,7 @@ function citySide(box, V) {
     box.append(row(bpic(t), el('b', null, ' ' + d.n)));
     box.append(el('div', 'lead', lo.s || d.d || ''));
     box.append(el('div', 'cost' + (why ? ' no' : ''), pic(icon('coin'), 9, 9), el('span', null, costTxt(c))));
-    box.append(el('div', 'note', `${d.upk ? `В год — ${d.upk} руб. содержания` : 'Содержания не просит'}${d.jobs ? `; нужен ${jobsTxt(d.jobs)}` : ''}.`));
+    box.append(el('div', 'note', `${d.upk ? `В год - ${d.upk} руб. содержания` : 'Содержания не просит'}${d.jobs ? `; нужен ${jobsTxt(d.jobs)}` : ''}.`));
     if (V.pv) {
       const e = canPlace(s, C, t, V.pv[0], V.pv[1]);
       if (e) box.append(el('div', 'bad', e));
@@ -193,7 +193,7 @@ function citySide(box, V) {
       const lv = b.lvl || 1, T0 = DATA.TIERS[lv];
       box.append(el('div', null, `${T0.n}: живёт ${b.pop || 0}, поместится ${T0.cap}.`));
       for (const n of T0.needs) box.append(el('div', needOK(C, b, n) ? 'good' : 'bad', `${needOK(C, b, n) ? '✓' : '✗'} ${DATA.NEEDN[n]}`));
-      const nx = lv + 1; if (nx <= 4 && DATA.TIERS[nx]) { if (!tierAllowed(nx)) box.append(el('div', 'note', `Выше — ${DATA.TIERS[nx].house.toLowerCase()}, но ${tierWhy(nx) || 'пока рано'}.`)); else { const um = unmet(C, b, nx); box.append(el('div', 'note', um.length ? `Чтобы здесь поселились ${DATA.TIERS[nx].n.toLowerCase()}, не хватает: ${um.map(n => DATA.NEEDN[n]).join(', ')}.` : `Зимой хозяева перестроятся: будет ${DATA.TIERS[nx].house.toLowerCase()}${DATA.TIERS[nx].mat ? ` (возьмут со склада ${matTxt(DATA.TIERS[nx].mat)})` : ''}.`)); } }
+      const nx = lv + 1; if (nx <= 4 && DATA.TIERS[nx]) { if (!tierAllowed(nx)) box.append(el('div', 'note', `Выше - ${DATA.TIERS[nx].house.toLowerCase()}, но ${tierWhy(nx) || 'пока рано'}.`)); else { const um = unmet(C, b, nx); box.append(el('div', 'note', um.length ? `Чтобы здесь поселились ${DATA.TIERS[nx].n.toLowerCase()}, не хватает: ${um.map(n => DATA.NEEDN[n]).join(', ')}.` : `Зимой хозяева перестроятся: будет ${DATA.TIERS[nx].house.toLowerCase()}${DATA.TIERS[nx].mat ? ` (возьмут со склада ${matTxt(DATA.TIERS[nx].mat)})` : ''}.`)); } }
       box.append(btn(b.pin ? 'Пусть растёт' : 'Оставить избой', () => { b.pin = !b.pin; toast(b.pin ? 'Дом останется как есть: промышленники колонии нужны всегда' : 'Дом снова может перестроиться', 70); redraw(); }, 'sm'));
     } else {
       const L = [];
@@ -203,7 +203,7 @@ function citySide(box, V) {
       if (lo.g) box.append(el('div', 'note', lo.g));
     }
     if (b.t !== 'dom') {
-      if (d.lv && d.lv[(b.lvl || 1) + 1]) { const L = d.lv[(b.lvl || 1) + 1], c = bCost(b.t, (b.lvl || 1) + 1, C); const w = (L.from && G.year < L.from) ? `не раньше ${L.from} года` : canPay(c); box.append(wbtn(`Перестроить: ${L.n.toLowerCase()} — ${costTxt(c)}`, () => { const r = upgradeB(s, C, b); if (r) toast(r); else sfx('build'); redraw(); }, w, 'sm g')); }
+      if (d.lv && d.lv[(b.lvl || 1) + 1]) { const L = d.lv[(b.lvl || 1) + 1], c = bCost(b.t, (b.lvl || 1) + 1, C); const w = (L.from && G.year < L.from) ? `не раньше ${L.from} года` : canPay(c); box.append(wbtn(`Перестроить: ${L.n.toLowerCase()} - ${costTxt(c)}`, () => { const r = upgradeB(s, C, b); if (r) toast(r); else sfx('build'); redraw(); }, w, 'sm g')); }
       if (b.rot) { const c = bCost(b.t, b.lvl, C); box.append(btn(`Починить за ${Math.round(c.r / 2)} руб.`, () => { const r = repair(s, C, b); if (r) toast(r); else sfx('build'); redraw(); }, 'sm g')); }
       if (b.t !== 'izba') box.append(btn(b.mot ? 'Открыть снова' : 'Заколотить на время', () => { b.mot = b.mot ? 0 : 1; toast(b.mot ? `${bName(b)}: двери заколочены, сторожу платим десятую часть прежнего` : `${bName(b)}: снова за работой`, 70); redraw(); }, 'sm'));
       box.append(btn('Снести', () => dlg({ title: 'Снести: ' + bName(b).toLowerCase(), por: 'prikaz', text: `Плотники разберут постройку по бревну и вернут на склад половину материала.${b.t === 'izba' && b.pop ? ` Жильцам (их ${b.pop}) придётся потесниться у соседей, если там найдётся место.` : ''}`, opts: [{ n: 'Разбирайте', fn: () => { demolish(s, C, b); V.sel = null; sfx('build'); redraw(); } }, { n: 'Пусть стоит' }] }), 'sm r'));
@@ -219,7 +219,7 @@ function citySide(box, V) {
     if (k === 'T') box.append(el('div', 'note', 'Здесь стоят дома тлингитов. Земля не ваша и вашей не станет; зато у ворот можно завести торг, если договоритесь.'));
     if (k === 'M') box.append(el('div', 'note', 'Болото. Строить здесь нельзя, пока его не осушат.'));
     if (k === 'X') box.append(el('div', 'note', `Сюда город дойдёт, когда вырастет. Для этого нужно: ${stageNeed(C)}.`));
-    if (k === 'R') box.append(el('div', 'note', 'Кекур — голая скала над гаванью. Место для дома правителя и для пушек, больше ни для чего.'));
+    if (k === 'R') box.append(el('div', 'note', 'Кекур - голая скала над гаванью. Место для дома правителя и для пушек, больше ни для чего.'));
     if (k === 'K') box.append(el('div', 'note', 'Ручей. У воды ставят лесопилку, рыбный стан и ледник.'));
     if (k === 'B') box.append(el('div', 'note', 'Берег. Здесь место пристани, верфи и рыбному стану.'));
     if (k === 'L' || k === 'C' || k === 'S') box.append(el('div', 'note', 'Здесь можно строить.'));
@@ -230,7 +230,7 @@ function citySide(box, V) {
     for (let lv = 1; lv <= 5; lv++) {
       const T0 = DATA.TIERS[lv]; if (!T0 || (T0.alt && !G.alt)) continue; if (T0.from && G.year < T0.from - 10 && !tp[lv]) continue;
       const n = C.bl.filter(b => b.t === 'izba' && (b.lvl || 1) === lv).length, lo = T0.lore || {};
-      box.append(el('div', 'trow' + (tp[lv] ? '' : ' none'), el('div', 'tn', T0.n), el('div', null, tp[lv] ? `${tp[lv]} ${plural(tp[lv], 'человек', 'человека', 'человек')}, ${cnt(n, 'дом', 'дома', 'домов')} (${T0.house.toLowerCase()})` : `Пока никого. Их жильё — ${T0.house.toLowerCase()}.`), lo.s ? el('div', 'note', lo.s) : '', el('div', 'note', `Им нужно: ${T0.needs.map(q => DATA.NEEDN[q]).join(', ')}. ${(SHOPW[T0.shop] || '').replace(/^./, c => c.toUpperCase())}.`)));
+      box.append(el('div', 'trow' + (tp[lv] ? '' : ' none'), el('div', 'tn', T0.n), el('div', null, tp[lv] ? `${tp[lv]} ${plural(tp[lv], 'человек', 'человека', 'человек')}, ${cnt(n, 'дом', 'дома', 'домов')} (${T0.house.toLowerCase()})` : `Пока никого. Их жильё - ${T0.house.toLowerCase()}.`), lo.s ? el('div', 'note', lo.s) : '', el('div', 'note', `Им нужно: ${T0.needs.map(q => DATA.NEEDN[q]).join(', ')}. ${(SHOPW[T0.shop] || '').replace(/^./, c => c.toUpperCase())}.`)));
     }
     box.append(el('div', 'note', `Здоровье в городе ${healthWord(G.health ?? 60)}${acctN(G.health ?? 60)}.`));
     box.append(pedBtn('tier', '1'));
@@ -264,7 +264,7 @@ function citySide(box, V) {
     if (C.kind === 'cap') { box.append(el('b', null, STAGES[C.stage].n)); if (ST.x) box.append(el('div', 'lead', ST.x)); if (C.stage < 3) box.append(el('div', 'note', `Станет ${(STAGES[C.stage + 1].n === 'Город' ? 'городом' : STAGES[C.stage + 1].n === 'Крепостца' ? 'крепостцей' : 'портовым городом')}, когда наберётся: ${stageNeed(C)}.`)); }
     else box.append(el('b', null, s.n));
     box.append(el('div', fc.net >= 0 ? 'good' : 'bad', `К весне в казне ${deltaWord(fc.net)}.`));
-    box.append(el('div', 'note', 'Внизу — что можно построить. Выберите постройку, потом место на плане. Долгое нажатие на дом покажет, чего ему не хватает.'));
+    box.append(el('div', 'note', 'Внизу - что можно построить. Выберите постройку, потом место на плане. Долгое нажатие на дом покажет, чего ему не хватает.'));
   }
 }
 
@@ -358,7 +358,7 @@ function drawMk(o) {
     R.append(el('div', 'mkr hd', el('span', 'gt', 'товар'), el('span', 'mkp', 'цена'), el('span', 'mkq', 'возьмут'), el('span', 'mkh', 'у нас'), el('span', { st: { width: '74px', flex: 'none', textAlign: 'center' } }, 'везём')));
     for (const g of bg) {
       const [full, half] = mkLeft(m, g), p = mkPrice(m, g), have = Math.floor(G.st[g] || 0), n = V.sell[g] || 0;
-      R.append(el('div', 'mkr', goodTag(g), el('span', 'mkp', `${Math.round(p)} р.`), el('span', { cls: 'mkq', title: `Ещё ${full} возьмут по полной цене и ${half} — за полцены: рынок не бездонный` }, bar(full, Math.max(1, M.buys[g][0]), full ? '#58c058' : half ? '#c8a040' : '#804030', 22), ` ${full}`),
+      R.append(el('div', 'mkr', goodTag(g), el('span', 'mkp', `${Math.round(p)} р.`), el('span', { cls: 'mkq', title: `Ещё ${full} возьмут по полной цене и ${half} - за полцены: рынок не бездонный` }, bar(full, Math.max(1, M.buys[g][0]), full ? '#58c058' : half ? '#c8a040' : '#804030', 22), ` ${full}`),
         el('span', 'mkh', String(have)), btn('−', () => step(V.sell, g, -10, have), 'sm sq'), el('span', 'mkn2', String(n)), btn('+', () => step(V.sell, g, have - n >= 10 ? 10 : have - n, have), 'sm sq'), btn('всё', () => step(V.sell, g, have, have), 'sm')));
     }
   }
@@ -373,7 +373,7 @@ function drawMk(o) {
   }
   const back = m === 'boston' ? 'серебром, сразу' : M.delay === 0 ? 'деньги привезут к зиме' : `деньги придут в ${G.year + M.delay} году`;
   const sum = [];
-  if (q.rev) sum.push(`Выручим ${fmtN(q.rev)} руб. — ${back}.`);
+  if (q.rev) sum.push(`Выручим ${fmtN(q.rev)} руб. - ${back}.`);
   if (q.cost) sum.push(`Заказ обойдётся в ${fmtN(q.cost)} руб.`);
   if ((u || !M.own) && q.cap < 9999 && q.units) sum.push(`В трюме занято ${q.units} из ${q.cap}.`);
   if (!sum.length) sum.push('Отметьте плюсами, что везти на продажу и что заказать.');
@@ -409,21 +409,21 @@ function drawPeoples(o) {
   { const pp = pedSL(P.ped); if (pp.s) R.append(el('div', 'lead', pp.s)); }
   if (P.game) R.append(el('div', 'note', P.game));
   const env = envoyFor(k);
-  R.append(el('div', env ? 'good' : 'bad', env ? 'Ваш человек рядом — можно договариваться.' : 'Говорить некому: нужна экспедиция или толмач у их селения либо свой пост неподалёку.'));
+  R.append(el('div', env ? 'good' : 'bad', env ? 'Ваш человек рядом - можно договариваться.' : 'Говорить некому: нужна экспедиция или толмач у их селения либо свой пост неподалёку.'));
   R.append(el('div', 'pt2', 'Договорённости'));
   for (const a of DATA.AGREE) {
     if (a.tl && !P.tl) continue;
     if (p.ag[a.k]) { R.append(el('div', 'good', `✓ ${a.n} (с ${p.ag[a.k]})`)); continue; }
     const w = agreeWhy(k, a), ch = agreeChance(k, a);
     R.append(el('div', 'agr', el('b', null, a.n), a.d ? el('div', 'note', a.d) : '', el('div', 'give', 'Даёт: ' + String(a.give).replace(/\.$/, '').replace(/^./, c => c.toLowerCase()) + '.'), el('div', 'pay', 'Стоит: ' + String(a.pay).replace(/\.$/, '').replace(/^./, c => c.toLowerCase()) + (a.gold ? `, ${a.gold} руб.` : '') + '.'),
-      wbtn(`Предложить — ${petWord(ch)}${S.acct ? ` (${ch}%)` : ''}`, () => { const r = agreeTry(k, a.k); if (r.err) return toast(r.err, 70); sfx(r.ok ? 'treaty' : 'lose'); dlg({ title: r.ok ? 'Договорились' : 'Не договорились', por: P.por, text: r.ok ? `${P.n} согласны: «${a.n}». Слово дано при свидетелях, и держать его придётся обеим сторонам.` : 'Старейшины выслушали толмача, переглянулись и ушли совещаться. Раньше следующего лета ответа не ждите.', opts: [{ n: 'Дальше' }] }); redraw(); }, w, 'sm g')));
+      wbtn(`Предложить - ${petWord(ch)}${S.acct ? ` (${ch}%)` : ''}`, () => { const r = agreeTry(k, a.k); if (r.err) return toast(r.err, 70); sfx(r.ok ? 'treaty' : 'lose'); dlg({ title: r.ok ? 'Договорились' : 'Не договорились', por: P.por, text: r.ok ? `${P.n} согласны: "${a.n}". Слово дано при свидетелях, и держать его придётся обеим сторонам.` : 'Старейшины выслушали толмача, переглянулись и ушли совещаться. Раньше следующего лета ответа не ждите.', opts: [{ n: 'Дальше' }] }); redraw(); }, w, 'sm g')));
   }
   R.append(el('div', 'pt2', 'Дары и ружья'));
   const gw = giftWhy(k, false), gw2 = giftWhy(k, true);
-  R.append(el('div', 'row wrap', wbtn('Подарок — 100 руб.', () => { const r = gift(k, false); if (r.err) return toast(r.err); sfx('purse'); toast('Подарок приняли и отдарились юколой', 50); redraw(); }, gw, 'sm'), wbtn('Щедрый дар — 300 руб.', () => { const r = gift(k, true); if (r.err) return toast(r.err); sfx(r.ok ? 'purse' : 'lose'); toast(r.t || 'Дар приняли с почётом', 80); redraw(); }, gw2, 'sm')));
+  R.append(el('div', 'row wrap', wbtn('Подарок - 100 руб.', () => { const r = gift(k, false); if (r.err) return toast(r.err); sfx('purse'); toast('Подарок приняли и отдарились юколой', 50); redraw(); }, gw, 'sm'), wbtn('Щедрый дар - 300 руб.', () => { const r = gift(k, true); if (r.err) return toast(r.err); sfx(r.ok ? 'purse' : 'lose'); toast(r.t || 'Дар приняли с почётом', 80); redraw(); }, gw2, 'sm')));
   if (P.tl && G.year < 1870) R.append(btn('Продать ружья за 250 руб.', () => dlg({ title: 'Продать ружья?', por: 'prikaz', text: `Серебро получите сегодня. Сотня ружей останется у народа ${P.n} надолго, и стрелять из них будут в том числе по вашим редутам. Конторщик запишет сделку в книгу, а книги читают ревизоры.`, opts: [{ n: 'Продать', fn: () => { sellGuns(k); sfx('coins'); redraw(); } }, { n: 'Не стоит' }] }), 'sm'));
   if (p.rel >= 20) R.append(btn('Объявить вражду', () => dlg({ title: 'Вражда', por: P.por, text: `Объявить вражду народу ${P.n}? Их воины пойдут на ваши посты и байдарочные партии, торг встанет. Мириться потом придётся долго, а помнить будут ещё дольше.`, opts: [{ n: 'Объявить', fn: () => { declareWar(k); redraw(); } }, { n: 'Нет' }] }), 'sm r'));
-  else R.append(wbtn('Мирная церемония — 300 руб.', () => { const r = askPeace(k); if (r) return toast(r); sfx('treaty'); redraw(); }, canSpend(300) ? '' : poorTxt(300), 'sm g'));
+  else R.append(wbtn('Мирная церемония - 300 руб.', () => { const r = askPeace(k); if (r) return toast(r); sfx('treaty'); redraw(); }, canSpend(300) ? '' : poorTxt(300), 'sm g'));
   if (p.mem && p.mem.length) R.append(el('div', 'pt2', 'Что они помнят'), ...p.mem.slice(-3).map(([y, t]) => el('div', 'bad', `${y}: ${t}`)));
   R.append(pedBtn('pw', k));
   body.append(L, R); scr.append(body); o.append(scr);
@@ -448,7 +448,7 @@ function drawPeter(o) {
     if (D.wants) R.append(el('div', null, el('b', null, 'Чего хочет: '), D.wants)); if (D.gives) R.append(el('div', null, el('b', null, 'Чем поможет: '), D.gives)); if (D.harms) R.append(el('div', 'bad', el('b', null, 'Чем опасен: '), D.harms));
     const ps = DATA.PETS.filter(p => p.to === k || (k === 'board' && !act.includes(p.to)));
     if (ps.length) R.append(el('div', 'sub2', 'О чём можно просить'), el('div', 'note', 'Прошение уйдёт с осенней почтой. Ответ привезут весной.'));
-    for (const p of ps) { const w = petWhy(p.k), c = petChance(p.k); R.append(el('div', 'agr', el('b', null, p.n), el('div', 'give', p.givesW || p.gives), p.cond ? el('div', 'note', p.cond) : '', wbtn(`Отправить — ${petWord(c)}${S.acct ? ` (${c}%)` : ''}`, () => { const r = petSend(p.k); if (r) return toast(r); sfx('quill'); toast('Прошение запечатано и легло в почтовый мешок', 50); redraw(); }, w, 'sm g'))); }
+    for (const p of ps) { const w = petWhy(p.k), c = petChance(p.k); R.append(el('div', 'agr', el('b', null, p.n), el('div', 'give', p.givesW || p.gives), p.cond ? el('div', 'note', p.cond) : '', wbtn(`Отправить - ${petWord(c)}${S.acct ? ` (${c}%)` : ''}`, () => { const r = petSend(p.k); if (r) return toast(r); sfx('quill'); toast('Прошение запечатано и легло в почтовый мешок', 50); redraw(); }, w, 'sm g'))); }
     const sent = (G.pets || []).filter(q => q.y === G.year); if (sent.length) R.append(el('div', 'dim', 'Уже в почтовом мешке: ' + sent.map(q => DATA.PETS.find(p => p.k === q.k).n.toLowerCase()).join(', ') + '.'));
   }
   R.append(el('div', 'sub2', 'Привилегия компании'));
@@ -456,18 +456,18 @@ function drawPeter(o) {
   { const good = G.profits.slice(-5).filter(p => p > 0).length; R.append(el('div', 'note', nx ? `Срок привилегии выйдет в ${nx} году. Продлевать ли её, в Петербурге решат по двум вещам: приносила ли колония прибыль в последние пять лет (${good ? `прибыльных пока ${numW(good)}` : 'прибыльных пока ни одного'}) и что о вас думают ведомства.` : `Привилегию продлевали ${numW(G.charters)} ${plural(G.charters, 'раз', 'раза', 'раз')}.`)); }
   body.append(L, R); scr.append(body); o.append(scr);
 }
-/* шкала «Вопрос о продаже»: гири на двух чашах */
+/* шкала "Вопрос о продаже": гири на двух чашах */
 function saleView(R) {
   const sc = saleScale();
   R.append(el('div', 'pt2', 'Вопрос о продаже'), el('div', 'lead', 'После Крымской войны в Петербурге всерьёз спрашивают, зачем России колония, которую не защитить и не прокормить. Решать будут зимой 1866/67 года. Всё, что вы делаете, ложится на одну из двух чаш.'));
   const cols = el('div', 'cols2');
   const pan = (t, L, tot, col) => el('div', 'pan', el('b', null, `${t}${S.acct ? ': ' + tot : ''}`), ...L.map(([n, w]) => el('div', null, `${'■'.repeat(w)} ${n}`)), el('div', { cls: 'panw', st: { background: col, height: Math.min(30, tot * 2) + 'px' } }));
   cols.append(pan('Продать', sc.F, sc.f, '#a83020'), pan('Оставить', sc.A, sc.a, '#2a8a3a'));
-  R.append(cols, el('div', sc.f > sc.a ? 'bad' : 'good', sc.f > sc.a ? 'Сегодня чаша «продать» тяжелее.' : sc.f === sc.a ? 'Чаши стоят вровень.' : 'Сегодня чаша «оставить» тяжелее.'));
+  R.append(cols, el('div', sc.f > sc.a ? 'bad' : 'good', sc.f > sc.a ? 'Сегодня чаша "продать" тяжелее.' : sc.f === sc.a ? 'Чаши стоят вровень.' : 'Сегодня чаша "оставить" тяжелее.'));
 }
 
 /* ================= ДОКЛАДЫ ================= */
-function tbl(obj, n) { const ks = Object.keys(obj).filter(k => obj[k]).sort((a, b) => Math.abs(obj[b]) - Math.abs(obj[a])).slice(0, n || 99); return ks.length ? ks.map(k => `<div class=tr><span>${k}</span><span>${fmtN(obj[k])}</span></div>`).join('') : '<div class=dim>—</div>'; }
+function tbl(obj, n) { const ks = Object.keys(obj).filter(k => obj[k]).sort((a, b) => Math.abs(obj[b]) - Math.abs(obj[a])).slice(0, n || 99); return ks.length ? ks.map(k => `<div class=tr><span>${k}</span><span>${fmtN(obj[k])}</span></div>`).join('') : '<div class=dim>-</div>'; }
 const arrows = v => (v > 0 ? '▲' : '▼').repeat(clamp(Math.ceil(Math.abs(v) / 4), 1, 3));
 function report(kind) {
   if (!G) return;
@@ -477,11 +477,11 @@ function report(kind) {
     const say = fc.net >= 300 ? 'Год обещает быть добрым, ваше благородие. Если суда дойдут.' : fc.net >= 0 ? 'Сводим концы с концами. На лишнее не хватит, но и в долг не полезем.' : G.gold + fc.net < 0 ? 'К весне будем сидеть в долгу у Правления. Надо что-то заколачивать или что-то продавать.' : 'Тратим больше, чем получаем. Пока сундук выручает, но он не бездонный.';
     const last = L ? `<p><b>Прошлый, ${L.year} год:</b> ${L.profit >= 0 ? `прибыль ${fmtN(L.profit)} руб.` : `убыток ${fmtN(-L.profit)} руб.`}${L.div ? ` Пайщикам ушло ${fmtN(L.div)}${L.divPaid ? '' : ' (не выплачено)'}.` : ''}${L.care ? ` Правление покрыло ${fmtN(L.care)} из убытка.` : ''}</p>` : '';
     const acct = S.acct && L ? `<div class=cols2><div><b>Продажи</b>${tbl(L.sales)}<b>Лавка</b>${tbl(L.shop)}</div><div><b>Содержание</b>${tbl(L.upk)}<b>Разовое</b>${tbl(L.one)}</div></div>` : '';
-    return dlg({ title: 'Счётная книга', por: 'prikaz', wide: 1, text: `<div class=lede>Конторщик раскрывает книгу на закладке: «${say}»</div><b>Что ждём до весны</b><div class=tr><span>Продадим на рынках${fc.pend ? ` (${fmtN(fc.pend)} ещё в пути${fc.risky.length ? ', если суда дойдут' : ''})` : ''}</span><span class=good>${fmtN(fc.sales)}</span></div><div class=tr><span>Оставят в лавке жители</span><span class=good>${fmtN(fc.shop)}</span></div><div class=tr><span>Уйдёт на содержание</span><span class=bad>−${fmtN(fc.upk)}</span></div><div class=tr><b>${fc.profit >= 0 ? 'Прибыль' : 'Убыток'}</b><b>${fmtN(Math.abs(fc.profit))}</b></div>${fc.div ? `<div class=tr><span>Из неё пайщикам</span><span class=bad>−${fmtN(fc.div)}</span></div>` : ''}<p></p><b>На что уходит больше всего</b>${top.map(([k, v]) => `<div class=tr><span>${k}</span><span>${v}</span></div>`).join('')}<p></p><p>В сундуке ${rublW(G.gold)}. В долг Правление поверит до ${rublW(-credit())}${G.gold < 0 ? ', и за долг берёт десятую часть в год' : ''}.</p>${last}${acct}`, opts: [{ n: 'К рынкам', fn: () => openMarkets() }, { n: 'Закрыть книгу' }] });
+    return dlg({ title: 'Счётная книга', por: 'prikaz', wide: 1, text: `<div class=lede>Конторщик раскрывает книгу на закладке: "${say}"</div><b>Что ждём до весны</b><div class=tr><span>Продадим на рынках${fc.pend ? ` (${fmtN(fc.pend)} ещё в пути${fc.risky.length ? ', если суда дойдут' : ''})` : ''}</span><span class=good>${fmtN(fc.sales)}</span></div><div class=tr><span>Оставят в лавке жители</span><span class=good>${fmtN(fc.shop)}</span></div><div class=tr><span>Уйдёт на содержание</span><span class=bad>−${fmtN(fc.upk)}</span></div><div class=tr><b>${fc.profit >= 0 ? 'Прибыль' : 'Убыток'}</b><b>${fmtN(Math.abs(fc.profit))}</b></div>${fc.div ? `<div class=tr><span>Из неё пайщикам</span><span class=bad>−${fmtN(fc.div)}</span></div>` : ''}<p></p><b>На что уходит больше всего</b>${top.map(([k, v]) => `<div class=tr><span>${k}</span><span>${v}</span></div>`).join('')}<p></p><p>В сундуке ${rublW(G.gold)}. В долг Правление поверит до ${rublW(-credit())}${G.gold < 0 ? ', и за долг берёт десятую часть в год' : ''}.</p>${last}${acct}`, opts: [{ n: 'К рынкам', fn: () => openMarkets() }, { n: 'Закрыть книгу' }] });
   }
   if (kind === 'food') {
     const p = foodProd(), pop = popTotal(), mo = foodMonths(), fs = scaleOf('food', mo);
-    return dlg({ title: 'Амбары и кладовые', por: 'lekar', wide: 1, text: `<div class=lede>Лекарь считает рты и бочки.</div><p>Едоков в колонии ${pop}. В амбарах рыбы и юколы на ${Math.round(G.food)} человек, хлеба ${Math.round(G.st.bread)} пудов. За лето рыбные станы наловят ещё на ${p.food}, огороды, охота и торг у ворот дадут свежего на ${p.fresh}${p.bread ? `, своя пашня — ${p.bread} пудов хлеба` : ''}.</p><p><b>Еда: ${fs[1]}, хватит ${foodUntil(mo)}.</b> ${fs[2]}</p><p>Свежего должно быть не меньше пятой части стола, иначе к весне придёт цинга. А летняя рыба без соловарни до весны не долежит.</p>`, opts: [{ n: 'Заказать хлеба', fn: () => openMarkets(mkOpen('hbc') ? 'hbc' : mkOpen('cal') ? 'cal' : mkOpen('boston') ? 'boston' : 'okh') }, { n: 'Понятно' }] });
+    return dlg({ title: 'Амбары и кладовые', por: 'lekar', wide: 1, text: `<div class=lede>Лекарь считает рты и бочки.</div><p>Едоков в колонии ${pop}. В амбарах рыбы и юколы на ${Math.round(G.food)} человек, хлеба ${Math.round(G.st.bread)} пудов. За лето рыбные станы наловят ещё на ${p.food}, огороды, охота и торг у ворот дадут свежего на ${p.fresh}${p.bread ? `, своя пашня - ${p.bread} пудов хлеба` : ''}.</p><p><b>Еда: ${fs[1]}, хватит ${foodUntil(mo)}.</b> ${fs[2]}</p><p>Свежего должно быть не меньше пятой части стола, иначе к весне придёт цинга. А летняя рыба без соловарни до весны не долежит.</p>`, opts: [{ n: 'Заказать хлеба', fn: () => openMarkets(mkOpen('hbc') ? 'hbc' : mkOpen('cal') ? 'cal' : mkOpen('boston') ? 'boston' : 'okh') }, { n: 'Понятно' }] });
   }
   if (kind === 'order') {
     const parts = (G.oParts || orderTarget().parts).filter(p => S.acct || (p[0] !== 'База' && p[1]));
@@ -502,9 +502,9 @@ function openGovPick() {
       const cards = el('div', 'govc');
       for (const c of P.c) {
         const pk = c.hist ? c.k : A2f('govPor', c.kind, c.seed || 1, c.age || 0, c.rank || 0, 0) || 'officer';
-        const T0 = c.traits.map(t => `<b>${t}</b> — ${(DATA.TRAITS[t] || {}).d || ''}`).join('<br>');
+        const T0 = c.traits.map(t => `<b>${t}</b> - ${(DATA.TRAITS[t] || {}).d || ''}`).join('<br>');
         const fac = (c.fac || []).map(f => DATA.FACS[f]).join(', ');
-        cards.append(el('div', 'gcard', pic(por(pk), 40, 48), el('div', 'gname', c.name), el('div', 'dim', `${c.origin || ''}${c.hist ? ' · жил на самом деле' : ''}`), el('div', { cls: 'gtr', html: T0 }), c.quote ? el('div', 'say', `«${String(c.quote).replace(/^«|»\.?$/g, '')}»`) : '', fac ? el('div', 'dim', `За него просят: ${fac.toLowerCase()}`) : '', btn('Передать дела', () => { setGov(c); G.govPick = null; G.log.push(`${G.year}: ${govTitle()} — ${c.name}`); sfx('stamp'); closeOv(); toast(`Дела принял ${c.name}`, 60); }, 'g wide')));
+        cards.append(el('div', 'gcard', pic(por(pk), 40, 48), el('div', 'gname', c.name), el('div', 'dim', `${c.origin || ''}${c.hist ? ' · жил на самом деле' : ''}`), el('div', { cls: 'gtr', html: T0 }), c.quote ? el('div', 'say', `"${String(c.quote).replace(/^"|"\.?$/g, '')}"`) : '', fac ? el('div', 'dim', `За него просят: ${fac.toLowerCase()}`) : '', btn('Передать дела', () => { setGov(c); G.govPick = null; G.log.push(`${G.year}: ${govTitle()} - ${c.name}`); sfx('stamp'); closeOv(); toast(`Дела принял ${c.name}`, 60); }, 'g wide')));
       }
       scr.append(cards); o.append(scr);
     };
@@ -519,7 +519,7 @@ function openDisc(id) {
   const img = A2f('engrave', id, 160, 120);
   dlg({ title: 'Из метрополии пишут…', img, imgW: 80, imgH: 60, wide: 1, text: `<b>${d.n}</b>, ${d.y} год<p>${d.what || ''}</p>${(d.fx || []).map(x => '· ' + x).join('<br>')}${G.disc[id] ? '<p class=good>В колонии это уже есть.</p>' : q ? `<p class=dim>Можно и не спешить: к ${q.free} году новинка доберётся до нас сама.</p>` : ''}`,
     opts: G.disc[id] || !q ? [{ n: 'Колониопедия', fn: () => openPed('disc', id) }, { n: 'Понятно' }] : [
-      { n: `Выписать из Петербурга — ${price} руб.`, sub: 'привезут со следующим кораблём', dis: !canSpend(price), why: poorTxt(price), fn: () => { const r = orderDisc(id, 'now'); if (r) toast(r); else { sfx('purse'); toast(`Заказано: ${d.n}`); } } },
-      { n: `Купить у иностранцев — ${Math.round(price / 2)} руб.`, sub: 'вдвое дешевле, но в Петербурге поморщатся', dis: !canSpend(Math.round(price / 2)), why: poorTxt(Math.round(price / 2)), fn: () => { const r = orderDisc(id, 'foreign'); if (r) toast(r); else sfx('purse'); } },
+      { n: `Выписать из Петербурга - ${price} руб.`, sub: 'привезут со следующим кораблём', dis: !canSpend(price), why: poorTxt(price), fn: () => { const r = orderDisc(id, 'now'); if (r) toast(r); else { sfx('purse'); toast(`Заказано: ${d.n}`); } } },
+      { n: `Купить у иностранцев - ${Math.round(price / 2)} руб.`, sub: 'вдвое дешевле, но в Петербурге поморщатся', dis: !canSpend(Math.round(price / 2)), why: poorTxt(Math.round(price / 2)), fn: () => { const r = orderDisc(id, 'foreign'); if (r) toast(r); else sfx('purse'); } },
       { n: 'Подождать', sub: 'лет через пять-десять дойдёт и до нас' }, { n: 'Колониопедия', fn: () => openPed('disc', id) }] });
 }
