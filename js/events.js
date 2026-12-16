@@ -97,7 +97,7 @@ function promisesYear() {
     ESRC = ok ? 'обещание сдержано' : 'обещание нарушено';
     if (ok) applyE(p.ok || { order: 3 }); else { const f = p.fail || { order: -6 }; applyE(f); if (p.who && p.who.startsWith('pw:')) { const k = p.who.slice(3); if (G.pw[k]) { relAdd(k, -10); G.pw[k].mem.push([G.year, p.t]); } } }
     ESRC = '';
-    news(ok ? `Обещание выполнено: ${p.t}.` : `Обещание нарушено: ${p.t}. Это запомнят надолго.`);
+    news(ok ? `Слово сдержано: ${p.t.replace(/^./, c => c.toLowerCase())}. Это оценили.` : `Слово нарушено: ${p.t.replace(/^./, c => c.toLowerCase())}. Такое помнят долго.`);
   }
 }
 
@@ -162,7 +162,7 @@ function discYear() {
     G.discQ.push({ id: d.id, y, free: d.y + 8 }); out.push(d);
   }
   // подождать: через 5–10 лет новинка приходит сама
-  for (const q of [...G.discQ]) if (y >= q.free) { gainDisc(q.id); news(`Из метрополии без заказа пришло: ${(discById(q.id) || { n: q.id }).n}.`); }
+  for (const q of [...G.discQ]) if (y >= q.free) { gainDisc(q.id); news(`Новинка добралась до колонии сама: ${(discById(q.id) || { n: q.id }).n.toLowerCase()}.`); }
   return out;
 }
 const discById = id => (EVD_().DISC || []).find(d => d.id === id);
@@ -201,33 +201,33 @@ function repYear(d) {
   return 0;
 }
 function decStatus(d) {
-  if (G.closedD && G.closedD[d.id]) return ['закрыт другим указом', 'lk'];
+  if (G.closedD && G.closedD[d.id]) return ['вопрос снят другим указом', 'lk'];
   const s = G.signed[d.id];
-  if (s !== undefined && !(d.repeat && repYear(d))) { const o = optOf(d, s); return [`подписан${G.sy[d.id] ? ' в ' + G.sy[d.id] : ''}: «${o ? o.n : s}»`, 'ok']; }
-  if (decAvail(d)) { const u = (G.urg || []).find(q => q.id === d.id); if (u) return [`срочно: решить до зимы ${u.due}`, 'urg']; return G.seals > 0 ? ['можно подписать', 'op'] : ['печать будет весной', 'av']; }
-  if ((d.tier >= 4 || (d.cond && d.cond.alt)) && !G.alt) return ['только в Русской Аляске после 1867', 'lk'];
-  if (G.year < d.y) return [`с ${d.y} года`, 'lk'];
-  return ['условия ещё не сложились', 'lk'];
+  if (s !== undefined && !(d.repeat && repYear(d))) { const o = optOf(d, s); return [`решено${G.sy[d.id] ? ' в ' + G.sy[d.id] : ''}: «${o ? o.n : s}»`, 'ok']; }
+  if (decAvail(d)) { const u = (G.urg || []).find(q => q.id === d.id); if (u) return [`не ждёт: решить до зимы ${u.due}`, 'urg']; return G.seals > 0 ? ['ждёт вашей печати', 'op'] : ['ждёт; печать вернут весной', 'av']; }
+  if ((d.tier >= 4 || (d.cond && d.cond.alt)) && !G.alt) return ['если колония переживёт 1867 год', 'lk'];
+  if (G.year < d.y) return [`не раньше ${d.y} года`, 'lk'];
+  return ['время этого вопроса ещё не пришло', 'lk'];
 }
 /* почему нельзя подписать — строка вместо серой кнопки */
 function signWhy(d, o) {
-  if (G.signed[d.id] !== undefined && !(d.repeat && repYear(d))) return `Уже подписан в ${G.sy[d.id] || G.year}`;
+  if (G.signed[d.id] !== undefined && !(d.repeat && repYear(d))) return `Уже решено в ${G.sy[d.id] || G.year} году`;
   if (!decAvail(d)) return decStatus(d)[0];
   if (o.need && !condAny(o.need, o.needAny) || (!o.need && o.needAny && !o.needAny.some(condOK))) return 'Нужно: ' + needTxt(o.need || (o.needAny && o.needAny[0]));
   const urg = d.urgent || (G.urg || []).some(q => q.id === d.id);
-  if (!urg && G.seals <= 0) return 'Нужна печать: следующая — весной';
+  if (!urg && G.seals <= 0) return 'Печать в этом году уже приложена. Следующую вернут весной';
   return '';
 }
 function needTxt(c) {
   if (!c) return '';
   const L = [];
-  if (c.path) for (const k in c.path) L.push(`путь «${DATA.PATHS[k].n}» ${pathNeed(k, c.path[k])}+ (сейчас ${G.paths[k]})`);
+  if (c.path) for (const k in c.path) L.push(`дальше пройти по пути «${DATA.PATHS[k].n}»${typeof S !== 'undefined' && S.acct ? ` (${G.paths[k]} из ${pathNeed(k, c.path[k])})` : ''}`);
   if (c.dec) for (const id in c.dec) { const d = decById(id), o = d && optOf(d, c.dec[id]); L.push(o ? `вариант «${o.n}» в указе «${d.t}»` : `указ «${d ? d.t : id}»`); }
-  if (c.trust) L.push(`доверие ${c.trust[0]}+`);
-  if (c.flag) L.push(c.flag === 'profit5' ? 'прибыль 5 лет подряд' : 'особое условие');
+  if (c.trust) L.push(`больше доверия Петербурга${typeof S !== 'undefined' && S.acct ? ` (${c.trust[0]}+)` : ''}`);
+  if (c.flag) L.push(c.flag === 'profit5' ? 'пять прибыльных лет подряд' : 'особый случай');
   if (c.bld) L.push(`здание: ${[].concat(c.bld).map(t => BL[t] ? BL[t].n.toLowerCase() : t).join(', ')}`);
   if (c.fac) for (const k in c.fac) L.push(`${DATA.FACS[k]} ${c.fac[k][0]}+`);
-  return L.join(', ') || 'особые условия';
+  return L.join(', ') || 'особый случай';
 }
 function signDecree(d, k, auto) {
   const o = optOf(d, k); if (!o) return '';
@@ -247,7 +247,7 @@ function signDecree(d, k, auto) {
   G.urg = (G.urg || []).filter(q => q.id !== d.id);
   G.lastDec = G.year;
   G.log.push(`${G.year}: указ «${d.t}» — ${o.n}${auto ? ' (по истечении срока)' : ''}`);
-  const cm = checkCombos(); if (cm.length) r += (r ? ' ' : '') + cm.map(c => `Связка «${c.n}»: ${c.text}`).join(' ');
+  const cm = checkCombos(); if (cm.length) r += (r ? ' ' : '') + cm.map(c => `Два указа сошлись — «${c.n}»: ${c.text}.`).join(' ');
   decVoices(d, o);
   return r;
 }
@@ -258,8 +258,8 @@ function decVoices(d, o) {
   if (L.length) (G.voices = G.voices || []).push([G.year, d.t, L]);
 }
 function revokeDecree(d) {
-  if (d.lock || (optOf(d, G.signed[d.id]) || {}).lock) return 'Указ с замком: отменить нельзя';
-  if (G.seals <= 0) return 'Нужна печать';
+  if (d.lock || (optOf(d, G.signed[d.id]) || {}).lock) return 'Указ под замком: отменить нельзя';
+  if (G.seals <= 0) return 'Нужна печать, а её вернут только весной';
   const o = optOf(d, G.signed[d.id]); G.seals--;
   if (o && o.e && o.e.mod) for (const k in o.e.mod) addMod(k, -o.e.mod[k], `отмена указа «${d.t}»`);
   delete G.signed[d.id]; G.order = clamp(G.order - 5, 0, 100);

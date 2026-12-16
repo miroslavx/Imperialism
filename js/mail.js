@@ -8,7 +8,7 @@ function packC(c) { const o = {}; for (const [k, v] of Object.entries(c || {})) 
 function unpackC(c) { const o = {}; for (const [k, v] of Object.entries(c || {})) o[k] = v && typeof v === 'object' && v._s !== undefined ? G.setts.find(s => s.id === v._s) : v; return o; }
 const mailWait = () => (G && G.mail ? G.mail.filter(m => m.wait && !m.done).length : 0);
 const mailNew = () => (G && G.mail ? G.mail.filter(m => !m.read).length : 0);
-const MAILK = { led: ['Отчёт конторщика', 'ledger', 'prikaz'], ev: ['Письмо', 'letter', 'prikaz'], aud: ['Аудиенция', 'aud', 'prikaz'], dec: ['Срочный указ', 'urgent', 'board'], decx: ['Указ по истечении срока', 'seal', 'board'], pet: ['Ответ на прошение', 'petition', 'dept_board'], dem: ['Требования фракций', 'demand', 'prikaz'], anger: ['Ропот', 'demand', 'officer'], disc: ['Из метрополии сообщают', 'dispatch', 'minister'], news: ['Вести из-за рубежа', 'dispatch', 'prikaz'], gov: ['Кандидаты в правители', 'candidate', 'dept_board'], recall: ['Отзыв правителя', 'seal', 'dept_board'], charter: ['О привилегии', 'seal', 'dept_board'], treas: ['Письмо казначея', 'letter', 'prikaz'], liq: ['Предупреждение Правления', 'urgent', 'dept_board'], report: ['Доклад на Высочайшее имя', 'report', 'prikaz'], manor: ['Дом на Кекуре', 'seal', 'dept_board'], book: ['Совет ждёт указа', 'seal', 'board'], final: ['Финальный указ', 'seal', 'board'] };
+const MAILK = { led: ['Отчёт конторщика', 'ledger', 'prikaz'], ev: ['Письмо', 'letter', 'prikaz'], aud: ['Аудиенция', 'aud', 'prikaz'], dec: ['Срочный указ', 'urgent', 'board'], decx: ['Указ по истечении срока', 'seal', 'board'], pet: ['Ответ на прошение', 'petition', 'dept_board'], dem: ['Чего от вас хотят', 'demand', 'prikaz'], anger: ['Ропот', 'demand', 'officer'], disc: ['Из метрополии сообщают', 'dispatch', 'minister'], news: ['Вести из-за рубежа', 'dispatch', 'prikaz'], gov: ['Кандидаты в правители', 'candidate', 'dept_board'], recall: ['Отзыв правителя', 'seal', 'dept_board'], charter: ['О привилегии', 'seal', 'dept_board'], treas: ['Письмо казначея', 'letter', 'prikaz'], liq: ['Предупреждение Правления', 'urgent', 'dept_board'], report: ['Доклад на Высочайшее имя', 'report', 'prikaz'], manor: ['Дом на Кекуре', 'seal', 'dept_board'], book: ['Книга ждёт указа', 'seal', 'board'], final: ['Последний указ', 'seal', 'board'] };
 function mailTitle(m) {
   if (m.k === 'ev') { const e = evById(m.id); return e ? fmt(e.t, unpackC(m.c).ex) : 'Письмо'; }
   if (m.k === 'aud') { const a = audById(m.id); return a ? 'Аудиенция: ' + fmt(a.t, audEx(a, unpackC(m.c))) : 'Аудиенция'; }
@@ -107,7 +107,7 @@ function drawMail(o) {
   o.innerHTML = '';
   const scr = el('div', 'scr wood mail');
   const w = mailWait();
-  scr.append(hdr('Почта правителя', `${G.year} · писем ${M.length}${w ? ` · ждут ответа ${w}` : ''}`, btn('Кабинет', () => openCabinet(), 'sm'), btn('Карта', closeOv, 'sm')));
+  scr.append(hdr('Почта правителя', `весна ${G.year} года${M.length ? ` · писем: ${M.length}` : ' · стол пуст'}${w ? `, ждут ответа: ${w}` : ''}`, btn('Кабинет', () => openCabinet(), 'sm'), btn('Карта', closeOv, 'sm')));
   const body = el('div', 'mbody');
   const desk = el('div', 'mdesk scroll');
   const dk = A2f('desk', 120, 200, eraOf(G.year)); if (dk) desk.style.backgroundImage = `url(${dk.toDataURL()})`;
@@ -116,7 +116,7 @@ function drawMail(o) {
     const ic = A2f('letter', mailKind(m)); const icn = ic ? pic(ic, 16, 12) : el('span', 'mlic ' + st);
     desk.append(el('div', { cls: `mlet ${st}${V.sel === i ? ' on' : ''}`, on: () => { V.sel = i; sfx('page'); drawMail(o); } }, icn, el('span', 'mlt', mailTitle(m)), el('span', 'mls', st === 'done' ? '✓' : st === 'urg' ? '!' : st === 'wait' ? '•' : '')));
   });
-  if (!M.length) desk.append(el('div', 'dim', 'Стол пуст. Письма приходят после зимовки.'));
+  if (!M.length) desk.append(el('div', 'dim', 'Стол пуст. Почту привезут с первым судном после зимовки.'));
   const pg = el('div', 'page mread scroll');
   const m = M[V.sel];
   if (m) { m.read = 1; mailPage(pg, m, o); }
@@ -150,49 +150,50 @@ function mailPage(pg, m, o) {
       b.append(el('span', 'on', op.n)); if (op.sub) b.append(el('span', 'sub', op.sub)); if (w) b.append(el('span', 'sub why', w));
       pg.append(b); if (S.acct) { const ch = chipsOf(op.e); if (ch) pg.append(ch); }
     });
-    if (m.wait) pg.append(el('div', 'dim', 'Не ответите до зимовки — секретарь ответит сам, осторожно.'));
+    if (m.wait) pg.append(el('div', 'dim', 'Не ответите до зимовки — ответит секретарь, и ответит осторожно.'));
     return;
   }
   if (m.k === 'dec' || m.k === 'decx') {
     const d = decById(m.id); if (!d) return;
-    pg.append(mhd(d.who || 'board', d.t, m.k === 'dec' ? 'срочный указ: печать не нужна' : 'срок истёк'));
+    pg.append(mhd(d.who || 'board', d.t, m.k === 'dec' ? 'ждать нельзя; печать для такого не нужна' : 'ждали, не дождались, решили сами'));
     pg.append(el('p', null, fmt(d.x)));
-    if (m.k === 'decx') pg.append(el('p', 'bad', `Подписан худший вариант: «${m.o}».`), m.r ? el('p', null, m.r) : '');
-    else { const u = (G.urg || []).find(q => q.id === d.id); if (u) pg.append(el('p', 'bad', `Решить до зимы ${u.due}. Иначе — «${(optOf(d, (d.urgent && d.urgent.def) || d.o[d.o.length - 1].k) || {}).n}».`)); pg.append(btn('Открыть Книгу указов', () => openBook(d.id), 'g')); }
+    if (m.k === 'decx') pg.append(el('p', 'bad', `Вы промолчали, и дело решилось без вас, худшим образом: «${m.o}».`), m.r ? el('p', null, m.r) : '');
+    else { const u = (G.urg || []).find(q => q.id === d.id); if (u) pg.append(el('p', 'bad', `Решить надо до зимы ${u.due} года. Промолчите — выйдет само собой: «${(optOf(d, (d.urgent && d.urgent.def) || d.o[d.o.length - 1].k) || {}).n}».`)); pg.append(btn('Открыть Книгу указов', () => openBook(d.id), 'g')); }
     return;
   }
   if (m.k === 'pet') { const P = DATA.PETS.find(q => q.k === m.p) || { n: 'Прошение' }; pg.append(mhd(DATA.DEPTS[P.to] ? DATA.DEPTS[P.to].por : 'dept_board', `Прошение «${P.n}»`, m.ok ? 'удовлетворено' : 'отказано')); pg.append(el('p', m.ok ? 'good' : 'bad', fmt((m.ok ? P.yes : P.no) || m.r))); if ((m.ok ? P.yes : P.no) && m.r && m.ok) pg.append(el('p', 'dim', m.r)); const sg = P.to && TX.DEPTS && TX.DEPTS[P.to] && TX.DEPTS[P.to].sign; if (sg) pg.append(el('p', 'dim', sg)); return; }
   if (m.k === 'dem') {
-    pg.append(mhd('prikaz', 'Требования фракций', 'выполнено — +10, проигнорировано — −5'));
-    for (const [k, t, ok] of m.res || []) pg.append(el('p', ok ? 'good' : 'bad', `${DATA.FACS[k]}: «${t}» — ${ok ? 'выполнено, довольны' : 'проигнорировано, обиделись'}.`));
-    for (const k in G.dem) { const d = G.dem[k]; pg.append(el('div', 'demr', pic(facMini(k), 12, 12), el('span', null, ` ${DATA.FACSH[k]}${G.fl[k] ? ` (${G.fl[k].name})` : ''}: «${d.t}» — до ${d.by}`))); }
-    if (!Object.keys(G.dem).length) pg.append(el('p', 'dim', 'Новых требований нет.'));
+    pg.append(mhd('prikaz', 'Чего от вас хотят', 'исполненное помнят с благодарностью, забытое — с обидой'));
+    for (const [k, t, ok] of m.res || []) pg.append(el('p', ok ? 'good' : 'bad', `${DATA.FACS[k]} просили: «${t}». ${ok ? 'Сделано — и это оценили.' : 'Срок вышел, ничего не сделано. Вам это припомнят.'}`));
+    if (Object.keys(G.dem).length) pg.append(el('p', null, 'На столе лежат просьбы, у каждой свой срок:'));
+    for (const k in G.dem) { const d = G.dem[k]; pg.append(el('div', 'demr', pic(facMini(k), 12, 12), el('span', null, ` ${G.fl[k] ? G.fl[k].name : DATA.FACSH[k]} (${DATA.FACSH[k].toLowerCase()}): «${d.t}». Ждут до ${d.by} года.`))); }
+    if (!Object.keys(G.dem).length) pg.append(el('p', 'dim', 'Новых просьб никто не принёс. Редкая тишина.'));
     return;
   }
   if (m.k === 'anger') {
-    pg.append(mhd('officer', 'Ропот в колонии', 'лестница гнева: жалоба → аудиенция → саботаж → бунт или донос'));
-    for (const [k, t, hit] of m.a) pg.append(el('p', t === 'complain' ? null : 'bad', `${DATA.FACS[k]}: ${{ complain: 'жалуются в письмах и в бане', sabotage: `саботаж${hit ? ` — встало здание «${hit}»` : ''}`, riot: 'бунт: порядок рухнул', denounce: 'донос в Петербург: доверие падает' }[t]}.`));
+    pg.append(mhd('officer', 'Ропот в колонии', 'сперва ворчат, потом портят работу, потом берутся за топоры или за перо'));
+    for (const [k, t, hit] of m.a) pg.append(el('p', t === 'complain' ? null : 'bad', `${DATA.FACS[k]}: ${{ complain: 'ворчат в письмах, в лавке и в бане. Пока только ворчат', sabotage: `работают спустя рукава${hit ? `: встала постройка «${hit}»` : ''}`, riot: 'взбунтовались. Порядка в колонии больше нет', denounce: 'написали донос в Петербург, и там его прочтут внимательно' }[t]}.`));
     return;
   }
-  if (m.k === 'disc') { const d = discById(m.id); if (!d) return; pg.append(mhd('minister', `Из метрополии сообщают: ${d.n}`, `${d.y} год`)); const im = A2f('engrave', d.id, 160, 120); if (im) pg.append(el('div', 'vig', pic(im, 96, 72))); pg.append(el('p', null, d.what || ''), ...(d.fx || []).map(x => el('div', null, '· ' + x)), btn(G.disc[d.id] ? 'Уже в колонии' : 'Заказать или подождать', () => openDisc(d.id), 'g')); return; }
-  if (m.k === 'news') { pg.append(mhd('prikaz', 'Вести из-за рубежа', G.year < 1866 && !G.flags.telegraphW ? 'письма идут больше года' : 'по телеграфу')); for (const t of m.L) pg.append(el('p', null, '· ' + fmt(t))); return; }
-  if (m.k === 'gov') { pg.append(mhd('dept_board', 'Кому передать дела', 'Петербург прислал трёх кандидатов')); const T0 = TX.MOURN && TX.MOURN.term; if (T0 && G.govPick) pg.append(el('p', null, fmt(pickT(T0, G.year)))); pg.append(el('p', null, G.govPick ? `Срок правителя ${G.gov ? G.gov.name : ''} кончился. ${G.govPick.c.map(c => c.name).join(', ')} ждут решения.` : 'Дела переданы.')); if (G.govPick) pg.append(btn('Выбрать преемника', openGovPick, 'g')); pg.append(el('div', 'dim', 'Не выберете до зимовки — Правление назначит первого.')); if (!G.govPick) m.done = 1; return; }
-  if (m.k === 'recall') { const T0 = TX.MOURN && TX.MOURN.recall; pg.append(mhd('dept_board', 'Отзыв правителя'), el('p', null, T0 ? fmt(pickT(T0, G.year), { 'правитель': m.old || '' }) : ''), el('p', null, `Доверие Петербурга два года ниже двадцати. Новым назначен ${G.gov ? G.gov.name : '—'}. Выбирать не дали.`)); return; }
+  if (m.k === 'disc') { const d = discById(m.id); if (!d) return; pg.append(mhd('minister', `Из метрополии сообщают: ${d.n}`, `${d.y} год`)); const im = A2f('engrave', d.id, 160, 120); if (im) pg.append(el('div', 'vig', pic(im, 96, 72))); pg.append(el('p', null, d.what || ''), ...(d.fx || []).map(x => el('div', null, '· ' + x)), btn(G.disc[d.id] ? 'В колонии это уже есть' : 'Выписать или подождать', () => openDisc(d.id), 'g')); return; }
+  if (m.k === 'news') { pg.append(mhd('prikaz', 'Вести из-за рубежа', G.year < 1866 && !G.flags.telegraphW ? 'газеты прошлогодние: почта идёт долго' : 'с телеграфной ленты')); for (const t of m.L) pg.append(el('p', null, '· ' + fmt(t))); return; }
+  if (m.k === 'gov') { pg.append(mhd('dept_board', 'Кому передать дела', 'из Петербурга прислали три имени')); const T0 = TX.MOURN && TX.MOURN.term; if (T0 && G.govPick) pg.append(el('p', null, fmt(pickT(T0, G.year)))); pg.append(el('p', null, G.govPick ? `Петербург предлагает на выбор троих: ${G.govPick.c.map(c => c.name).join(', ')}.` : 'Дела переданы.')); if (G.govPick) pg.append(btn('Выбрать преемника', openGovPick, 'g')); pg.append(el('div', 'dim', 'Не выберете до зимовки — Правление назначит первого по списку.')); if (!G.govPick) m.done = 1; return; }
+  if (m.k === 'recall') { const T0 = TX.MOURN && TX.MOURN.recall; pg.append(mhd('dept_board', 'Отзыв правителя'), el('p', null, T0 ? fmt(pickT(T0, G.year), { 'правитель': m.old || '' }) : ''), el('p', null, `Два года подряд в Петербурге были вами крайне недовольны и больше ждать не стали. Дела принимает ${G.gov ? G.gov.name : 'новый правитель'}. Вашего мнения не спросили.`)); return; }
   if (m.k === 'charter') { const T0 = TX.CHARTER; pg.append(mhd('dept_board', 'О привилегии компании', `продление — в ${m.cy}`), el('p', null, T0 && T0.warn5 ? fmt(T0.warn5) + ` Продление — в ${m.cy} году: смотреть будут на прибыль за пять лет и на доверие ведомств.` : `Через пять лет, в ${m.cy} году, Петербург решит, продлевать ли привилегию компании. Смотреть будут на прибыль за пять лет и на доверие ведомств.`)); return; }
-  if (m.k === 'treas') { const fc = forecast(), top = Object.entries(fc.upkP).sort((a, b) => b[1] - a[1]).slice(0, 3); pg.append(mhd('prikaz', 'Письмо казначея', 'прогноз года отрицательный')); const T0 = TX.TREASURER; pg.append(el('p', null, T0 ? fmt(pickT(T0, G.year), { 'что': top[0] ? top[0][0].toLowerCase() : 'содержание', 'сумма': String(top[0] ? Math.round(top[0][1] * .9) : 0) }) : `Прогноз года ${sgn(fc.net)}. Урезать можно вот что:`)); for (const [k, v] of top) pg.append(el('div', null, `· ${k}: законсервировать — прогноз +${Math.round(v * .9)} в год`)); pg.append(btn('Город', () => openCity(), 'sm'), btn('Рынки', () => openMarkets(), 'sm')); return; }
+  if (m.k === 'treas') { const fc = forecast(), top = Object.entries(fc.upkP).sort((a, b) => b[1] - a[1]).slice(0, 3); pg.append(mhd('prikaz', 'Письмо казначея', 'к весне сундук покажет дно')); const T0 = TX.TREASURER; pg.append(el('p', null, T0 ? fmt(pickT(T0, G.year), { 'что': top[0] ? top[0][0].toLowerCase() : 'содержание', 'сумма': String(top[0] ? Math.round(top[0][1] * .9) : 0) }) : `Прогноз года ${sgn(fc.net)}. Урезать можно вот что:`)); for (const [k, v] of top) pg.append(el('div', null, `· ${k}: заколотить — и сбережём рублей ${Math.round(v * .9)} в год.`)); pg.append(btn('Город', () => openCity(), 'sm'), btn('Рынки', () => openMarkets(), 'sm')); return; }
   if (m.k === 'liq') { pg.append(mhd('dept_board', 'Предупреждение Главного правления'), el('p', 'bad', fmt(TX.LIQUID_WARN || `Два года казна сверх кредита, а доверие Петербурга ниже двадцати пяти. Ещё год — и казна заберёт колонию, а её историю напишет ревизор.`))); return; }
   if (m.k === 'report') {
     pg.append(mhd('prikaz', 'Доклад на Высочайшее имя', `за ${m.y - 1} год`));
     const RT = (TX.REPORT) || {}, L = G.last;
-    pg.append(el('p', null, L ? `Прибыль ${sgn(L.profit)}, порядок ${G.order}, еда до весны ${L.months ?? '?'} мес.` : ''));
-    if (m.done || G.report) { pg.append(el('p', 'mans', `Тон доклада: ${({ truth: 'правдивый', victory: 'победный', plea: 'жалобный' })[G.report || 'truth']}.`)); const rr = RT[G.report || 'truth']; if (rr && rr.ans) pg.append(el('p', 'dim', pickT(rr.ans, G.year))); m.done = 1; return; }
-    for (const [k, n, d] of [['truth', 'Правдивый', 'все цифры как есть: доверие меняется вполовину, ревизия ничего не найдёт'], ['victory', 'Победный', 'доверие +5 сейчас, но расхождения копятся до ревизии'], ['plea', 'Жалобный', 'прошения удовлетворят охотнее; с 1856 года жалобы толкают к продаже']]) {
+    pg.append(el('p', null, L ? `Раз в год в Петербурге хотят знать, как идут дела. А дела такие: ${L.profit >= 0 ? `прибыли ${rublW(L.profit)}` : `убытка ${rublW(-L.profit)}`}; в колонии ${orderWord(G.order) === 'твёрдый' ? 'твёрдый порядок' : orderWord(G.order)}; с едой было ${foodWord(L.months ?? 8)}. Писать можно по-разному.` : ''));
+    if (m.done || G.report) { pg.append(el('p', 'mans', `Доклад ушёл. Вы написали ${({ truth: 'как есть', victory: 'красиво', plea: 'жалобно' })[G.report || 'truth']}.`)); const rr = RT[G.report || 'truth']; if (rr && rr.ans) pg.append(el('p', 'dim', pickT(rr.ans, G.year))); m.done = 1; return; }
+    for (const [k, n, d] of [['truth', 'Написать как есть', 'похвалят или побранят вполсилы, зато ревизору нечего будет искать'], ['victory', 'Написать красиво', 'сейчас порадуются, но каждая приписка ляжет в папку до ревизии'], ['plea', 'Написать жалобно', 'на прошения ответят охотнее; после Крымской войны жалобы подталкивают к продаже']]) {
       const b = btn('', () => { reportTone(k); m.done = 1; sfx('quill'); R(); }, 'opt mopt'); b.append(el('span', 'on', (RT[k] && RT[k].n) || n), el('span', 'sub', (RT[k] && RT[k].d) || d)); pg.append(b);
     }
     return;
   }
-  if (m.k === 'manor') { pg.append(mhd('dept_board', 'Дом на Кекуре', `достроек ждёт выбора: ${G.manor.pending}`)); for (const [y, w] of (G.manor.why || []).filter(q => q[0] >= G.year - 1)) pg.append(el('p', null, manorWhy(w))); pg.append(btn('Открыть дом правителя', () => openManor(), 'g')); return; }
-  if (m.k === 'book' || m.k === 'final') { const k = anyFinal(); pg.append(mhd('board', m.k === 'final' && k ? 'Пора решать судьбу колонии' : 'Совет ждёт указа')); pg.append(el('p', null, m.k === 'final' && k ? `Путь «${DATA.PATHS[k].n}» набрал полный круг. Можно подписать финальный указ «${DECREES.FINALS[k].t}».` : 'Печать на столе. Указ меняет правила колонии и сдвигает её по одному из пяти путей.')); pg.append(btn('Открыть Книгу указов', () => openBook(m.k === 'final' ? 'final' : undefined), 'g')); return; }
+  if (m.k === 'manor') { pg.append(mhd('dept_board', 'Дом на Кекуре', G.manor.pending === 1 ? 'плотники ждут: что строить?' : `плотники ждут: можно достроить ${numW(G.manor.pending)} части`)); for (const [y, w] of (G.manor.why || []).filter(q => q[0] >= G.year - 1)) pg.append(el('p', null, manorWhy(w))); pg.append(btn('Открыть дом правителя', () => openManor(), 'g')); return; }
+  if (m.k === 'book' || m.k === 'final') { const k = anyFinal(); pg.append(mhd('board', m.k === 'final' && k ? 'Пора решать судьбу колонии' : 'Совет ждёт указа')); pg.append(el('p', null, m.k === 'final' && k ? `Путь «${DATA.PATHS[k].n}» пройден до конца. Остался последний указ, «${DECREES.FINALS[k].t}». После него дороги назад не будет.` : 'Печать лежит на столе, в Книге есть вопросы без ответа. Каждый указ меняет порядки колонии и понемногу решает, чем она станет.')); pg.append(btn('Открыть Книгу указов', () => openBook(m.k === 'final' ? 'final' : undefined), 'g')); return; }
 }
 
 /* ---------- отчёт конторщика: четыре советника и итог года одной строкой ---------- */
@@ -215,19 +216,19 @@ function ledgerPage(pg, m) {
   const L = G.last;
   if (!L) { pg.append(el('p', null, 'Первый отчёт конторщик пришлёт после зимовки.')); return; }
   const gz = gazLine(L.year); if (gz) pg.append(el('div', 'mgaz', fmt(gz)));
-  pg.append(el('b', null, `Отчёт за ${L.year} год`));
+  pg.append(el('b', null, `Как прошёл ${L.year} год`));
   const who = ['prikaz', 'lekar', 'officer', G.year >= 1840 && colonyHas('church') && (L.year & 1) ? 'priest' : 'tolmach'];
   for (const w of who) pg.append(el('div', 'adv', pic(por(w), 20, 24, 'mpor'), el('span', null, advisorLine(w, L))));
-  pg.append(el('div', 'mbig ' + (L.profit >= 0 ? 'good' : 'bad'), `Итог года: ${L.profit >= 0 ? 'прибыль' : 'убыток'} ${sgn(L.profit)}${L.div ? `, пайщикам ${fmtN(L.div)}` : ''}${L.care ? `, попечение ${fmtN(L.care)}` : ''}`));
-  const sumL = o0 => Object.values(o0 || {}).reduce((a, b) => a + b, 0);
-  pg.append(el('div', 'dim', `Продажи ${fmtN(sumL(L.sales))} + лавка ${fmtN(sumL(L.shop))} − содержание ${fmtN(sumL(L.upk))}`));
+  pg.append(el('div', 'mbig ' + (L.profit >= 0 ? 'good' : 'bad'), L.profit >= 0 ? `Год закрыт с прибылью: ${rublW(L.profit)}.${L.div ? ` Пайщикам отослано ${fmtN(L.div)}.` : ''}` : `Год закрыт с убытком: ${rublW(-L.profit)}.${L.care ? ` Правление покрыло из них ${fmtN(L.care)}.` : ''}`));
+  const sumL = o0 => Object.values(o0 || {}).reduce((a, b) => a + b, 0), trw = (a, b) => el('div', 'tr', el('span', null, a), el('span', null, fmtN(b)));
+  pg.append(el('div', 'msum', trw('Продали на рынках', sumL(L.sales)), trw('Наторговала лавка', sumL(L.shop)), trw('Ушло на содержание', sumL(L.upk))));
   if (L.first && L.first.length) for (const t of L.first) pg.append(el('p', 'good', t));
-  for (const [y, t, Lv] of (G.voices || []).filter(v => v[0] === L.year)) pg.append(el('p', 'dim', `После указа «${t}»: ${Lv.join(' ')}`));
-  if (L.fire) pg.append(el('p', 'bad', `Пожар в ${L.fire.s.n}: сгорело ${L.fire.lost.join(', ')}.`));
+  for (const [y, t, Lv] of (G.voices || []).filter(v => v[0] === L.year)) pg.append(el('p', 'dim', `Об указе «${t}» говорят так. ${Lv.join(' ')}`));
+  if (L.fire) pg.append(el('p', 'bad', `Пожар! ${L.fire.s.n}: огонь взял ${L.fire.lost.join(', ')}.`));
   if (L.dead && L.dead.length) pg.append(el('p', 'dim', `Помянем: ${L.dead.slice(0, 6).join(', ')}${L.dead.length > 6 ? ` и ещё ${L.dead.length - 6}` : ''}.`));
   if (L.rep.length) pg.append(el('p', { html: L.rep.map(r => `<b>${r.n}:</b> ${r.L.join('; ')}`).join('<br>') }));
-  if (L.news.length) pg.append(el('p', { html: '<b>Вести:</b><br>' + L.news.map(n => '· ' + n).join('<br>') }));
-  pg.append(row(btn('Казна подробно', () => report('fin'), 'sm'), btn('Еда', () => report('food'), 'sm')));
+  if (L.news.length) pg.append(el('p', { html: '<b>Что ещё было за год:</b><br>' + L.news.map(n => '· ' + n).join('<br>') }));
+  pg.append(row(btn('Счётная книга', () => report('fin'), 'sm'), btn('Амбары', () => report('food'), 'sm')));
 }
 /* газетная шапка: «Северная пчела», «Санкт-Петербургские ведомости», позже телеграф */
 function gazTags() {

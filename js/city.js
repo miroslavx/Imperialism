@@ -140,8 +140,10 @@ function bCost(t, lvl, C) {
   if (G.flags.stoneTown && !STONE[t] && t !== 'izba' && t !== 'ogorod') r *= 1.3;
   return { r: Math.round(r), mat: mat ? [mat[0], mat[1]] : null };
 }
-const costTxt = c => `${c.r} руб.${c.mat ? ` + ${GD[c.mat[0]].n.toLowerCase()} ${c.mat[1]}` : ''}`;
-function canPay(c) { if (!canSpend(c.r)) return poorTxt(c.r); if (c.mat && G.st[c.mat[0]] < c.mat[1]) return `Не хватает: ${GD[c.mat[0]].n.toLowerCase()} (${Math.floor(G.st[c.mat[0]])} из ${c.mat[1]})`; return ''; }
+const MATW = { log: ['бревно', 'бревна', 'брёвен'], board: ['доска', 'доски', 'досок'], brick: ['тысяча кирпича', 'тысячи кирпича', 'тысяч кирпича'], iron: ['пуд железа', 'пуда железа', 'пудов железа'] };
+const matTxt = m => `${m[1]} ${MATW[m[0]] ? plural(m[1], ...MATW[m[0]]) : GD[m[0]].n.toLowerCase()}`;
+const costTxt = c => `${c.r} руб.${c.mat ? ` и ${matTxt(c.mat)}` : ''}`;
+function canPay(c) { if (!canSpend(c.r)) return poorTxt(c.r); if (c.mat && G.st[c.mat[0]] < c.mat[1]) return `На складе не хватает: нужно ${matTxt(c.mat)}, а есть ${Math.floor(G.st[c.mat[0]])}.`; return ''; }
 function payCost(c, label) { spend(c.r, label); if (c.mat) G.st[c.mat[0]] -= c.mat[1]; }
 
 /* покрытие услугами: здание с радиусом закрывает дома, до которых не дальше радиуса */
@@ -219,7 +221,7 @@ function cityProd(s, C, rep) {
       v = Math.round(v); G.st[g] = (G.st[g] || 0) + v; if (v) L.push(`${GD[g].n.toLowerCase()} +${v}`);
     }
     if (d.conv) { const [[a, na], [bb, nb]] = d.conv, k = Math.min(1, (G.st[a] || 0) / na) * e; if (k > 0) { G.st[a] -= Math.round(na * k); const v = Math.round(nb * k * pm); G.st[bb] = (G.st[bb] || 0) + v; L.push(`${GD[bb].n.toLowerCase()} +${v}`); } }
-    if (b.t === 'solovar') { const v = Math.round(20 * e); G.st.saltfish += v; L.push(`солёная рыба +${v}`); }
+    if (b.t === 'solovar') { const v = Math.round(20 * e); G.st.saltfish += v; L.push(`засолено бочек рыбы: ${v}`); }
   }
   if (L.length) rep.push({ n: s.n, L });
 }
@@ -275,8 +277,8 @@ function cityWinter(rep) {
   }
   for (const [, , b] of houses.filter(h => (h[2].lvl || 1) === 1 || h[2].lvl === 5).sort(() => rnd() - .5)) { if (arr <= 0) break; const cap = DATA.TIERS[b.lvl || 1].cap, g = Math.min(cap - (b.pop || 0), arr); if (g > 0) { b.pop = (b.pop || 0) + g; arr -= g; } }
   G.stat.born += born;
-  if (ups) rep.push({ n: 'Город', L: [`домов перестроено: ${ups}`] });
-  if (downs) rep.push({ n: 'Город', L: [`дома опустились на ярус ниже: ${downs}`] });
+  if (ups) rep.push({ n: 'Город', L: [`жильцы обжились и перестроили ${cnt(ups, 'дом', 'дома', 'домов')} получше`] });
+  if (downs) rep.push({ n: 'Город', L: [`${cnt(downs, 'дом обеднел', 'дома обеднели', 'домов обеднели')}: жильцам чего-то не хватило второй год подряд`] });
   // сырость: деревянные здания гниют каждые 15 лет без починки
   for (const s of playerSetts()) { const C = G.C[s.id]; if (!C) continue; for (const b of C.bl) if (!isStone(b) && b.t !== 'dom' && !b.rot && G.year - (b.rep || b.y0 || G.year) >= 15 && rnd() < .5) b.rot = 1; }
   return { ups, downs };
@@ -323,7 +325,7 @@ function stageCheck(s, C) {
   C.stage++; C.area = stageArea(C, C.stage);
   return STAGES[C.stage].n;
 }
-function stageNeed(C) { const st = C.stage; return st === 0 ? '200 жителей и блокгауз или батарея' : st === 1 ? '400 жителей, дом второго яруса и церковь' : st === 2 ? '900 жителей (или Русская Аляска после 1867)' : ''; }
+function stageNeed(C) { const st = C.stage; return st === 0 ? 'двести жителей и блокгауз или батарея' : st === 1 ? 'четыреста жителей, хоть один дом мастеровых и церковь' : st === 2 ? 'девятьсот жителей' : ''; }
 
 /* ---------- действия игрока ---------- */
 function build(s, C, t, x, y) {
@@ -370,16 +372,16 @@ function forestRegrow(C) { if (!C.cut) return; const O = occ(C); for (const k in
 /* сдвиг прогноза от постройки: «Баня: −3 в год, нужды 8 домов закрыты» */
 function buildDelta(s, C, t, x, y) {
   const d = BL[t], b = { t, x, y, lvl: 1 }, L = [];
-  L.push(`${(d.upk ? -d.upk : 0)} в год`);
-  if (d.svc) { const svc = d.svc; let n = 0; for (const h of C.bl) if (h.t === 'izba' && covers(b, h) && !svcCover(C, h, svc)) n++; if (n) L.push(`нужда закрыта у ${n} ${n === 1 ? 'дома' : 'домов'}`); }
-  if (t === 'lavka') { let v = 0; for (const h of C.bl) if (h.t === 'izba' && covers(b, h) && !svcCover(C, h, 'lavka')) v += (h.pop || 0) * DATA.TIERS[h.lvl || 1].shop; if (v) L.push(`лавка +${Math.round(v * (1 + (G.mods.shop || 0)))} в год`); }
-  if (d.food) L.push(`еда +${d.food}`); if (d.fresh) L.push(`свежая еда +${Math.round(d.fresh * (C.kodiak && t === 'ogorod' ? 1.5 : 1))}`);
-  if (t === 'izba') L.push(`жильё на ${DATA.TIERS[1].cap}`);
+  const good = tx => L.push({ t: tx }), bad = tx => L.push({ t: tx, bad: 1 });
+  if (d.svc) { const svc = d.svc; let n = 0; for (const h of C.bl) if (h.t === 'izba' && covers(b, h) && !svcCover(C, h, svc)) n++; if (n) good(`${cnt(n, 'дом получит', 'дома получат', 'домов получат')} то, чего им недоставало.`.replace(/^./, c => c.toUpperCase())); else if (t !== 'lavka') L.push({ t: 'Отсюда не достать ни до одного дома, которому это нужно.', dim: 1 }); }
+  if (t === 'lavka') { let v = 0; for (const h of C.bl) if (h.t === 'izba' && covers(b, h) && !svcCover(C, h, 'lavka')) v += (h.pop || 0) * DATA.TIERS[h.lvl || 1].shop; if (v) good(`В лавку понесут рублей ${Math.round(v * (1 + (G.mods.shop || 0)))} в год.`); }
+  if (d.food) good(`Рыбы на ${d.food} едоков.`); if (d.fresh) good(`Свежей еды на ${Math.round(d.fresh * (C.kodiak && t === 'ogorod' ? 1.5 : 1))} едоков${C.kodiak && t === 'ogorod' ? ': на Кадьяке земля родит щедрее' : ''}.`);
+  if (t === 'izba') good(`Крыша для ${DATA.TIERS[1].cap} человек.`);
   const near = []; const O = occ(C);
   for (const [a, c] of adjCells(C, x, y, d.w, d.h)) { const q = O[c * C.W + a]; if (q && !near.includes(q)) near.push(q); }
-  if (d.dirty && near.some(q => q.t === 'izba')) L.push('рядом жильё: здоровье −');
-  if (t === 'izba' && near.some(q => BL[q.t].dirty)) L.push('рядом коптильня: здоровье −');
-  if (t === 'lesop' && adjCells(C, x, y, 1, 1).some(([a, c]) => cellAt(C, a, c) === 'K')) L.push('у ручья +20%');
-  if (!STONE[t] && near.some(q => !isStone(q) && q.t !== 'dom')) L.push('дерево к дереву: пожар перекинется');
+  if (d.dirty && near.some(q => q.t === 'izba')) bad('Рядом жильё: от дыма и вони люди начнут хворать.');
+  if (t === 'izba' && near.some(q => BL[q.t].dirty)) bad('Рядом коптильня: жильцы будут хворать.');
+  if (t === 'lesop' && adjCells(C, x, y, 1, 1).some(([a, c]) => cellAt(C, a, c) === 'K')) good('У ручья: колесо крутится бойчее.');
+  if (!STONE[t] && near.some(q => !isStone(q) && q.t !== 'dom')) bad('Дерево вплотную к дереву: загорится одно — займётся и соседнее.');
   return L;
 }

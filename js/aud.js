@@ -44,7 +44,7 @@ function audChips(o) {
   const p = []; const s = describeE(o.e); if (s && S.acct) p.push(...s.split(' · '));
   if (o.agree) { const A0 = DATA.AGREE.find(q => q.k === o.agree); if (A0) p.push(`Договорённость: ${A0.n}`); }
   if (o.promise) p.push(`Обещание: ${fmt(o.promise.t || '')}${o.promise.y ? `, ${o.promise.y} г.` : ''}`);
-  if (o.risk) p.push(`Риск ${Math.round(o.risk.p * 100)}%`);
+  if (o.risk) p.push(S.acct ? `Риск ${Math.round(o.risk.p * 100)}%` : o.risk.p >= .4 ? 'Риск: может выйти боком' : 'Риск: есть небольшой');
   if (o.defer) p.push('Вернутся через год');
   if (o.trait) p.push(`Черта: ${o.trait}`); if (o.tolm) p.push('Через толмача'); if (o.war) p.push('Риск вражды'); if (o.peace) p.push('Мир');
   if (!p.length) return null;
@@ -190,7 +190,7 @@ function audPick(i) {
 }
 function audLeave() {
   const V = S.av; S.av = null;
-  if (V && V.ans === null && !V.m) { const a = V.a; let i = a.opts.findIndex(o => o.defer); if (i < 0) i = a.opts.length - 1; audChoose(a, V.c, i, true); toast('Вы ушли без ответа: к разговору вернутся через год', 50); }
+  if (V && V.ans === null && !V.m) { const a = V.a; let i = a.opts.findIndex(o => o.defer); if (i < 0) i = a.opts.length - 1; audChoose(a, V.c, i, true); toast('Вы ушли, ничего не ответив. Через год к этому разговору вернутся', 60); }
   if (V && V.back) { closeOv(); V.back(); } else if (V && V.m && G.mail && G.mail.includes(V.m)) openMail(G.mail.indexOf(V.m)); else closeOv();
 }
 /* письмо-приглашение в почте */
@@ -201,5 +201,5 @@ function audMailPage(pg, m) {
   if (m.done) { pg.append(el('p', 'mans', `Ответ: «${m.ans}»`)); if (m.res) pg.append(el('p', null, m.res)); return; }
   pg.append(el('p', null, w.t === 'pw' ? 'Посланцы ждут у ворот палисада и просят правителя выйти к ним.' : 'Посетитель ждёт в приёмной.'));
   pg.append(btn('Принять', () => openAud(m.id, c, m), 'g'));
-  pg.append(el('div', 'dim', 'Не примете до зимовки — секретарь ответит за вас, и это запомнят.'));
+  pg.append(el('div', 'dim', 'Не примете до зимовки — к гостю выйдет секретарь. Такое запоминают.'));
 }

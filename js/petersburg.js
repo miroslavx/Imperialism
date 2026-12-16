@@ -28,16 +28,16 @@ function epidemic(villagesLoss, cityLoss, label) {
 function charterVote(mod) {
   const P5 = G.profits.slice(-5), good = P5.filter(p => p > 0).length;
   const ch = clamp(Math.round(G.trust * .7 + good * 5 + (mod || 0)), 5, 95);
-  if (rnd() * 100 < ch) { G.charters++; trustAdd(5, ['gos', 'board']); manorGrant('charter'); return `Привилегию продлили (шанс был ${ch}%). Кредит Правления теперь до ${-credit()}.`; }
+  if (rnd() * 100 < ch) { G.charters++; trustAdd(5, ['gos', 'board']); manorGrant('charter'); return `Привилегию продлили ещё на двадцать лет${ACCT() ? ` (шанс был ${ch}%)` : ''}. Правление на радостях верит в долг охотнее: теперь до ${-credit()} рублей.`; }
   addPath('K', 4, 'привилегия не продлена'); G.divCut = G.year + 5; addMod('divRate', -.15, 'привилегия не продлена'); G.flags.charterLost = G.year;
   schedEv('__restoreDiv', 5);
-  return `Привилегию не продлили (шанс был ${ch}%). Приезжает казённый чиновник: путь «Казённая губерния» +4, дивиденды урезаны на пять лет.`;
+  return `Привилегию не продлили${ACCT() ? ` (шанс был ${ch}%)` : ''}. В колонию едет казённый чиновник с печатью и полномочиями: теперь она куда ближе к казённой губернии, а пайщикам на пять лет урезали дивиденд.`;
 }
 function auditResult(kind) {
   const lie = G.lie || 0; G.lie = 0;
-  if (kind === 'truth') { if (G.order >= 50 && G.trust >= 45) { trustAdd(20); manorGrant('audit'); return 'Ревизоры нашли колонию в порядке: доверие +20.'; } trustAdd(-10); return 'Ревизоры записали всё как есть — и плохое тоже: доверие −10, но совесть чиста.'; }
-  if (kind === 'show') { if (lie > 0 || rnd() < .4 || G.flags.extraMarks || G.flags.doubleGame) { trustAdd(-30); G.flags.auditBad = G.year; return 'Обман вскрылся: ревизоры нашли и приписки, и лишние марки. Доверие −30.'; } trustAdd(10); return 'Ревизоры уехали довольными: доверие +10.'; }
-  if (kind === 'complain') { G.saleW = (G.saleW || 0) + 2; return 'Ревизоры обещали помощь: +500 и корабль с хлебом. Но в отчёте записано: «колония убыточна».'; }
+  if (kind === 'truth') { if (G.order >= 50 && G.trust >= 45) { trustAdd(20); manorGrant('audit'); return 'Ревизоры облазили склады, перечли книги, поговорили с людьми и уехали довольными. В Петербурге о вас теперь говорят с уважением.'; } trustAdd(-10); return 'Ревизоры записали всё как есть, и дурное тоже. В Петербурге поморщатся, зато прятать вам больше нечего.'; }
+  if (kind === 'show') { if (lie > 0 || rnd() < .4 || G.flags.extraMarks || G.flags.doubleGame) { trustAdd(-30); G.flags.auditBad = G.year; return 'Обман вскрылся: ревизоры нашли и приписки, и лишние марки. Теперь каждому вашему слову в Петербурге верят вполовину.'; } trustAdd(10); return 'Ревизоры увидели то, что им показали, и уехали довольными.'; }
+  if (kind === 'complain') { G.saleW = (G.saleW || 0) + 2; return 'Ревизоры обещали помощь: пятьсот рублей и корабль с хлебом. Но в их отчёте теперь стоят слова «колония убыточна», и читать их будут не только друзья.'; }
   if (kind === 'toyons') { G.flags.auditToyons = G.year; return 'Ревизоры слушали тойонов. Злоупотребления приказчиков попали в отчёт, а права жителей — в проект устава.'; }
   return '';
 }
@@ -68,17 +68,17 @@ function saleScale() {
 function saleDecide(bonus, path) {
   const S0 = saleScale(); const sold = S0.f >= S0.a + bonus;
   G.saleRes = { f: S0.f, a: S0.a + bonus, sold, y: G.year };
-  if (sold) { G.endReq = 'sold'; G.flags.sold = G.year; return `На особом совещании чаша «за продажу» перевесила (${S0.f} против ${S0.a + bonus}). Договор подпишут в марте.`; }
+  if (sold) { G.endReq = 'sold'; G.flags.sold = G.year; return `На особом совещании у государя перевесили доводы за продажу${ACCT() ? ` (${S0.f} против ${S0.a + bonus})` : ''}. Договор подпишут в марте.`; }
   if (path) for (const k in path) addPath(k, path[k], 'отказ от продажи');
-  if (G.mode === 'short') { G.endReq = 'short'; return `Продажу отложили: чаша «за колонию» перевесила (${S0.a + bonus} против ${S0.f}). Русская Америка остаётся русской.`; }
+  if (G.mode === 'short') { G.endReq = 'short'; return `Продажу отложили: доводы за колонию оказались тяжелее${ACCT() ? ` (${S0.a + bonus} против ${S0.f})` : ''}. Русская Америка остаётся русской.`; }
   G.alt = 1; G.flags.notSold = G.year;
-  return `Продажу отменили: чаша «за колонию» перевесила (${S0.a + bonus} против ${S0.f}). Дальше — альтернативная история: Русская Аляска.`;
+  return `Продажу отменили: доводы за колонию оказались тяжелее${ACCT() ? ` (${S0.a + bonus} против ${S0.f})` : ''}. С этого дня начинается история, которой не было: Русская Аляска.`;
 }
 const SP = {
   govpool_navy: () => { G.govPool = 'navy'; }, govpool_merch: () => { G.govPool = 'merch'; }, govpool_council: () => { G.govPool = 'civil'; G.flags.council = 1; }, govpool_toyon: () => { G.govPool = 'civil'; G.flags.toyonCouncil = 1; },
   food_cal: () => { G.flags.cal = G.flags.cal || G.year; }, food_gardens: () => { G.flags.cheapFarm = 1; }, food_boston: () => { G.flags.bostonFood = 1; relAdd('tlingit', -2); for (const k of tlKeys()) G.pw[k].guns += 20; }, food_fish: () => { G.flags.fishFood = 1; },
   furs_kyakhta: () => { G.laws.furs = 'kyakhta'; }, furs_boston: () => { G.laws.furs = 'boston'; G.flags.doubleBoston = 1; }, furs_kanton: () => { G.flags.kanton = G.year; if (rnd() < .5) { G.mk.kanton.closed = G.year + 30; return 'Китайские власти запретили русским судам торговать в Кантоне: путь закрыт надолго.'; } return 'Кантон пока открыт для русских судов.'; },
-  furs_hawaii: () => { if (rnd() < .6) { G.gold -= 400; trustAdd(-5); return 'Авантюра доктора Шеффера на Кауаи провалилась: русских изгнали, убыток 400.'; } G.flags.hawaii = 1; return 'Фактория на Гавайях держится: соль, таро и сандал идут в колонию.'; },
+  furs_hawaii: () => { if (rnd() < .6) { G.gold -= 400; trustAdd(-5); return 'Затея доктора Шеффера на Кауаи кончилась скверно: гавайцы выставили русских с острова, а компания недосчиталась четырёхсот рублей.'; } G.flags.hawaii = 1; return 'Фактория на Гавайях держится: соль, таро и сандал идут в колонию.'; },
   seal_all: () => { G.sealMode = 'all'; }, seal_stop: () => { G.sealMode = 'stop'; G.sealUntil = G.year + 5; }, seal_bach: () => { G.sealMode = 'bach'; }, seal_artel: () => { G.sealMode = 'bach'; addMod('seal', -.2, 'острова отданы артели'); },
   pox_vax: () => epidemic(.08, .02, 'Прививали всех, кто согласился'), pox_toyon: () => epidemic(.1, .02, 'Прививали через тойонов и старейшин'), pox_close: () => { G.flags.torgClosed = G.year + 2; return epidemic(.2, .005, 'Ворота заперты'); }, pox_god: () => { const t = epidemic(.3, .08, 'Никто не помог'); for (const u of G.units.filter(u => u.o === 'P' && u.t === 'baid')) if (rnd() < .33) killUnit(u); return t + ' Промысловые партии растаяли на треть.'; },
   ross_found: () => { makeRoss(); return 'Иван Кусков ставит крепость Росс на калифорнийском берегу.'; }, ross_no: () => { },
@@ -131,7 +131,7 @@ function petChance(p) {
   return clamp(Math.round(c), 3, 95);
 }
 const petWord = c => (c >= 75 ? 'верно удовлетворят' : c >= 50 ? 'вероятно' : c >= 25 ? 'сомнительно' : 'безнадёжно');
-function petWhy(p) { const P = DATA.PETS.find(q => q.k === p); if ((G.pets || []).filter(q => q.y === G.year).length >= petMax()) return `В этом году уже отправлено ${petMax()} прошения`; if (G.pets.some(q => q.y === G.year && q.k === p)) return 'Уже отправлено'; if (P.min && G.trust < P.min) return `Нужно доверие ${P.min}+`; if (p === 'soldiers' && !Object.values(G.pw).some(q => q.act && q.rel < 30) && !G.flags.warThreat) return 'Нужна война или угроза'; if (p === 'priest' && !colonyHas('church')) return 'Нужна часовня'; if (p === 'div' && G.profits.slice(-3).filter(x => x > 0).length < 2) return 'Нужна прибыль в 2 из 3 прошлых лет'; if (p === 'disc' && !(G.discQ || []).length) return 'Новинок в мире пока нет'; if (p === 'term' && (!G.gov || G.gov.hist && G.gov.k === 'baranov')) return 'Срок правителя ещё не кончается'; return ''; }
+function petWhy(p) { const P = DATA.PETS.find(q => q.k === p); if ((G.pets || []).filter(q => q.y === G.year).length >= petMax()) return 'Почтовый мешок на этот год полон: больше прошений не возьмут'; if (G.pets.some(q => q.y === G.year && q.k === p)) return 'Уже отправлено'; if (P.min && G.trust < P.min) return `О таком просят те, кому в Петербурге доверяют больше${ACCT() ? ` (нужно ${P.min})` : ''}`; if (p === 'soldiers' && !Object.values(G.pw).some(q => q.act && q.rel < 30) && !G.flags.warThreat) return 'Нужна война или угроза'; if (p === 'priest' && !colonyHas('church')) return 'Нужна часовня'; if (p === 'div' && G.profits.slice(-3).filter(x => x > 0).length < 2) return 'Нужна прибыль в 2 из 3 прошлых лет'; if (p === 'disc' && !(G.discQ || []).length) return 'Новинок в мире пока нет'; if (p === 'term' && (!G.gov || G.gov.hist && G.gov.k === 'baranov')) return 'Срок правителя ещё не кончается'; return ''; }
 function petSend(p) { const w = petWhy(p); if (w) return w; G.pets.push({ k: p, y: G.year, c: petChance(p) }); G.petLast = G.petLast || {}; G.petLast[p] = G.year; return ''; }
 function petResolve() {
   const out = [];
@@ -145,7 +145,7 @@ function petResolve() {
       if (q.k === 'doctor') { G.free.lazaret = G.year + 5; r = 'Прибыл лекарь: пять лет лазарет без содержания.'; }
       if (q.k === 'div') { G.divSkip = G.year; r = 'Правление согласилось: в этом году пайщикам не платим.'; }
       if (q.k === 'disc') { const d = (G.discQ || [])[0]; if (d) { gainDisc(d.id); r = `Из метрополии прислали: ${(discById(d.id) || { n: d.id }).n}.`; } }
-      if (q.k === 'award') { const k = Object.keys(G.fac).filter(facActive).sort((a, b) => G.fac[a] - G.fac[b])[0]; facAdd(k, 20); r = `Орден вожаку фракции «${DATA.FACS[k]}»: настроение +20.`; }
+      if (q.k === 'award') { const k = Object.keys(G.fac).filter(facActive).sort((a, b) => G.fac[a] - G.fac[b])[0]; facAdd(k, 20); r = `Государь пожаловал орден. Носить его будет ${G.fl[k] ? G.fl[k].name : 'вожак'} (${DATA.FACS[k].toLowerCase()}), и носить с гордостью.`; }
       if (q.k === 'protect') { trustAdd(3, ['mid']); G.us = clamp(G.us + 5, 0, 100); r = 'Министерство направило ноту протеста.'; }
       if (q.k === 'term') { G.gov.term += 5; r = 'Срок правителя продлён на пять лет.'; }
     } else r = 'В прошении отказано.';

@@ -25,7 +25,7 @@ function huntYear(rep) {
     let pelts = Math.round(4 * h * (owner && G.pw[owner].ag.pravo ? .85 : 1));
     gr.S = Math.max(0, gr.S - h * (1 + (G.mods.depl || 0)));
     G.st.otter += pelts; gr.last = (gr.last || 0) + pelts; u.last = `${pelts} шкур`;
-    L.push(`${u.nm || 'партия'}: ${DATA.GROUNDS[g].n} — ${pelts} шкур`);
+    L.push(`${u.nm || 'партия'} вернулась с угодья «${DATA.GROUNDS[g].n}»: ${pelts} ${plural(pelts, 'шкура', 'шкуры', 'шкур')}`);
     // разнарядка забирает мужчин от заготовки пищи на зиму
     const dr = G.laws.draft || 'quota', wl = dr === 'quota' ? -3 : dr === 'amanat' ? -2 : dr === 'hire' ? 1 : 0;
     const inn = g === 'kod' || g === 'ken' ? 'sugpiaq' : 'unangan'; if (G.pw[inn]) G.pw[inn].wel = clamp(G.pw[inn].wel + wl, 0, 100);
@@ -35,7 +35,7 @@ function huntYear(rep) {
   if (playerSetts().some(s => s.k === 'art' && s.x < 8)) {
     const g = G.gr.pri, t = sealTake(g.S); const n = Math.round(t.h * 10) / 10;
     g.S = Math.max(0, g.S - t.depl); const hundreds = Math.round(n);
-    if (hundreds) { G.st.seal += hundreds; L.push(`котик: ${hundreds} сотен шкур`); }
+    if (hundreds) { G.st.seal += hundreds; L.push(`с Прибыловых островов привезли котика: ${hundreds} ${plural(hundreds, 'сотня', 'сотни', 'сотен')} шкур`); }
   }
   // пушной торг редутов и одиночек
   let fur = 0, ivory = 0;
@@ -47,7 +47,7 @@ function huntYear(rep) {
     fur += v; if (s.y < 12) ivory += 5;
   }
   fur = Math.round(fur); G.st.goods = Math.max(0, G.st.goods - Math.round(fur / 12)); G.st.fur += fur; G.st.ivory += ivory;
-  if (fur) L.push(`пушной торг: ${fur} шкур${ivory ? `, кость ${ivory}` : ''}`);
+  if (fur) L.push(`на постах выменяли ${fur} ${plural(fur, 'шкуру', 'шкуры', 'шкур')} пушнины${ivory ? ` и ${ivory} ${plural(ivory, 'пуд', 'пуда', 'пудов')} моржовой кости` : ''}`);
   if (L.length) rep.push({ n: 'Промысел', L });
   // запасы растут: быстрее всего в середине, почти не растут у нуля
   for (const kk in G.gr) { const g = G.gr[kk], r = kk === 'pri' ? .15 : .2; g.prev = g.S; g.S = clamp(g.S + r * g.S * (1 - g.S / 100) + (g.S < 3 ? .3 : 0), 0, 100); }
@@ -62,7 +62,7 @@ function voyagesYear(rep) {
     let risk = v.risk * (1 + (G.mods.wreck || 0)) * (G.manor.tower && G.manor.tower.lvl >= 3 ? .75 : 1) * (colonyHas('radio') ? .6 : 1) * (G.flags.creoleFleet ? .5 : 1) * (G.yr.storms ? 1.5 : 1);
     if (G.yr.noShips && v.m === 'spb') { v.back = G.year + 1; G.voy.push(v); continue; }
     if (risk > 0 && rnd() < risk) {
-      L.push(`${v.n}: судно погибло, груз потерян`); G.stat.wrecks = (G.stat.wrecks || 0) + 1;
+      L.push(`${v.n}: судно погибло, груз на дне`); G.stat.wrecks = (G.stat.wrecks || 0) + 1;
       news(`${v.n} не вернулся: у мыса нашли обломки. Груз и выручка пропали.`);
       if (v.ship) { const u = byId(v.ship); if (u) killUnit(u); deathNames(2 + Math.floor(rnd() * 4), 'кораблекрушение'); }
       continue;
@@ -70,7 +70,7 @@ function voyagesYear(rep) {
     if (v.rev) earn(v.rev, v.m === 'board' ? 'Обоз Правления' : `Продажи: ${DATA.MARKETS[v.m] ? DATA.MARKETS[v.m].n : v.n}`, true);
     for (const g in v.orders || {}) { if (g === 'people') G.yr.people = (G.yr.people || 0) + v.orders[g]; else if (g === 'food') G.food += v.orders[g]; else G.st[g] = (G.st[g] || 0) + v.orders[g]; }
     if (v.ship) { const u = byId(v.ship); if (u) { u.loc = 'map'; const c = capital(); const sp = shipSpot(c); u.x = sp[0]; u.y = sp[1]; u.mv = 0; } }
-    L.push(`${v.n}: ${v.rev ? `выручка ${fmtN(v.rev)}` : 'вернулся'}${Object.keys(v.orders || {}).length ? ', привёз заказ' : ''}`);
+    L.push(`${v.n}: ${v.rev ? `привезли ${fmtN(v.rev)} руб. выручки` : 'вернулись'}${Object.keys(v.orders || {}).length ? ', заказ выгружен на склад' : ''}`);
   }
   if (L.length) rep.push({ n: 'Суда и обозы', L });
 }
@@ -95,7 +95,7 @@ function foodYear(rep) {
   G.food = Math.round((fish - uf) * keep);
   const freshShare = uF / pop, div = (p.fresh > 0) + (fish > 0) + (G.st.bread + ub > 0);
   G.yr.fresh = freshShare; G.yr.div = div; G.yr.months = months;
-  const L = [`до весны ${months} мес.`];
+  const L = [`хватило ${foodUntil(months)}`];
   if (months < 6 && months >= 3) { G.order = clamp(G.order - 3, 0, 100); L.push('урезали пайки'); }
   if (months < 3 && months >= 1) { G.order = clamp(G.order - 10, 0, 100); G.stat.famine++; const n = Math.max(2, Math.round(pop * .03)); removePop(n); L.push(`голодная зима: умерли ${deathNames(Math.min(n, 4), 'голод')}${n > 4 ? ' и другие' : ''}`); }
   if (months < 1) { G.stat.famine++; G.yr.famine0 = 1; }
@@ -154,7 +154,7 @@ function deptsYear(profit, divPaid) {
 }
 /* скандал: риск растёт от решений, а не случайно с потолка */
 function scandalYear() {
-  const r = (G.mods.scandal || 0) / 20; if (r > 0 && rnd() < Math.min(.3, r)) { G.yr.scandal = 1; news('Петербургская газета пишет о злоупотреблениях в колонии. Доверие Петербурга падает.'); }
+  const r = (G.mods.scandal || 0) / 20; if (r > 0 && rnd() < Math.min(.3, r)) { G.yr.scandal = 1; news('Петербургская газета пишет о злоупотреблениях в колонии. В министерствах эту газету читают.'); }
 }
 
 /* ---------- народы ---------- */
@@ -205,10 +205,10 @@ function endYear() {
     forestRegrow(C);
     const risk = G.year < 1802 ? 0 : Math.min(.15, fireRisk(C) * .0035 * (1 + (G.mods.fire || 0)));
     if (rnd() < risk && !G.yr.fire) { const f = cityFire(s, C); if (f) { G.yr.fire = f; G.flags.bigfire = G.flags.bigfire || (f.n >= 3 ? G.year : 0); removePop(f.dead); } }
-    const st = stageCheck(s, C); if (st) { news(`${s.n} растёт: теперь это ${st.toLowerCase()}. Открыты новые участки.`); G.log.push(`${G.year}: ${s.n} — ${st.toLowerCase()}`); }
+    const st = stageCheck(s, C); if (st) { news(`${s.n} растёт: теперь это ${st.toLowerCase()}. Землемер разметил новые участки под застройку.`); G.log.push(`${G.year}: ${s.n} — ${st.toLowerCase()}`); }
   }
   // побеги промышленников
-  if (G.order < 40) { const n = Math.round((2 + rnd() * 3) * (1 + (G.mods.escape || 0))); if (n > 0) { removePop(n); G.stat.fled += n; news(`Ушли к бостонцам ${nm('prom', G.year * 7)} с товарищами — ${n} человек.`); } }
+  if (G.order < 40) { const n = Math.round((2 + rnd() * 3) * (1 + (G.mods.escape || 0))); if (n > 0) { removePop(n); G.stat.fled += n; news(`${nm('prom', G.year * 7)} с товарищами ушёл к бостонцам на первом же шкиперском судне. Недосчитались ${cnt(n, 'человека', 'человек', 'человек')}.`); } }
   // 6. показатели
   peoplesYear(); factionsYear(profit); scandalYear(); deptsYear(profit, divPaid || div === 0);
   const oT = orderTarget(); G.order = clamp(Math.round(G.order + (oT.t - G.order) * .5), 0, 100); G.oParts = oT.parts;

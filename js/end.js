@@ -4,22 +4,70 @@ function openTitle() {
   S.scr = 'title'; S.q = []; S.after = []; S.cur = null; $('dlgs').style.display = 'none'; $('dlgs').innerHTML = '';
   openOv('title', (o, ov) => {
     const [cv] = ART.cv(S.VW, S.VH); const pc = pic(cv, S.VW, S.VH, 'bgc'); const px = pc.getContext('2d'); o.append(pc);
-    ov.tick = () => ART.titleScene(px, S.VW, S.VH, S.f); ov.tick();
+    const low = S.VH < 215;
+    // логотип: герб, литые буквы, лента
+    const wm = LOGO.wordmark('IMPERIALISM', 2), lg = el('div', 'tlogo' + (low ? ' low' : ''));
+    const wc = pic(wm, wm.width, wm.height, 'twm'), wx = wc.getContext('2d');
+    lg.append(el('div', 'tcrest', pic(LOGO.crest(), 27, 23)), wc, el('div', 'trib', 'Русская Америка · 1799–1930'));
+    o.append(lg);
+    const facts = TX.TITLE || [], fl = el('div', 'tfact'); o.append(fl);
+    let fi = Math.floor(Math.random() * Math.max(1, facts.length));
+    const setFact = () => { if (!facts.length) return; fl.textContent = facts[fi % facts.length]; fi++; };
+    setFact();
+    ov.tick = () => {
+      ART.titleScene(px, S.VW, S.VH, S.f);
+      const sh = LOGO.shine('IMPERIALISM', 2, S.f);
+      if (sh || ov.shOn) { wx.clearRect(0, 0, wm.width, wm.height); wx.drawImage(wm, 0, 0); if (sh) wx.drawImage(sh, 0, 0); ov.shOn = !!sh; }
+      if (S.f % 150 === 0) setFact();
+    };
+    ov.tick();
     ov.refit = () => openTitle();
-    const box = el('div', 'tbox');
-    const t = ART.text('IMPERIALISM', '#f0d060', '#2a1a08', 16, 1), tz = S.VH >= 200 ? 2 : 1.5; box.append(pic(t, Math.round(t.width * tz), Math.round(t.height * tz), 'ttl'));
-    box.append(el('div', 'tsub', 'Русская Америка · 1799–1930'));
+    const box = el('div', 'tbox' + (low ? ' low' : ''));
+    box.append(el('div', 'tsub', 'Вас ждут дела, правитель'));
     const bar0 = el('div', 'tbtns');
-    if (hasSave()) bar0.append(btn('Продолжить', () => { if (load()) enterMap(); else toast('Сохранение повреждено или от старой версии'); }, 'g'));
-    bar0.append(btn('Короткая кампания: 1799–1867', () => campCard('short')), btn('Полная кампания: до 1930', () => campCard('full')));
-    bar0.append(btn('Как играть', help), btn(isFull() ? 'Окно' : 'Полный экран', fullscreen, S.touch || matchMedia('(pointer:coarse)').matches ? 'fsb' : ''));
-    bar0.append(btn(`Звук: ${S.snd ? 'вкл' : 'выкл'}`, () => { S.snd = !S.snd; prefSave(); auUnlock(); openTitle(); }), btn(`Музыка: ${S.mus ? 'вкл' : 'выкл'}`, () => { S.mus = !S.mus; prefSave(); auUnlock(); musicNow(); openTitle(); }));
+    const tb = (ic, label, fn, cls = '') => { const b = btn('', fn, 'tb ' + cls); b.append(pic(icon(ic), 9, 9), el('span', null, label)); return b; };
+    if (hasSave()) bar0.append(tb('book', 'Продолжить летопись', () => { if (load()) enterMap(); else toast('Сохранение повреждено или от старой версии'); }, 'g'));
+    bar0.append(tb('otter', 'Короткая кампания: до 1867', () => campCard('short')), tb('ship', 'Полная кампания: до 1930', () => campCard('full')));
+    bar0.append(tb('map', 'Как играть', help));
     box.append(bar0);
+    const set = el('div', 'tset');
+    set.append(btn(`Звук: ${S.snd ? 'есть' : 'нет'}`, () => { S.snd = !S.snd; prefSave(); auUnlock(); openTitle(); }, 'sm'), btn(`Музыка: ${S.mus ? 'есть' : 'нет'}`, () => { S.mus = !S.mus; prefSave(); auUnlock(); musicNow(); openTitle(); }, 'sm'), btn(isFull() ? 'В окно' : 'Во весь экран', fullscreen, 'sm' + (S.touch || matchMedia('(pointer:coarse)').matches ? ' fsb' : '')), btn(`Экран: ${S.crt ? 'ЭЛТ' : 'чистый'}`, () => { S.crt = !S.crt; prefSave(); applyCrt(); openTitle(); }, 'sm'));
+    box.append(set);
     o.append(box);
   });
 }
 function campCard(mode) {
-  dlg({ title: mode === 'short' ? 'Короткая кампания' : 'Полная кампания', por: 'baranov', wide: 1, text: mode === 'short' ? 'Сто лет в одной зиме не уместить, а шестьдесят восемь — можно. Кампания идёт до развилки 1867 года: удержать колонию или проводить флаг на Кекуре.' : 'Если колония переживёт 1867 год, история пойдёт иначе: золото Клондайка, пароходы и телеграф, японская война, 1905 и 1917 годы. Девять концовок, ни одна не называется победой.', opts: [{ n: 'Начать', fn: () => startGame(mode) }, { n: 'Назад' }] });
+  const C = (TX.CAMP || {})[mode] || {};
+  dlg({ title: C.t || (mode === 'short' ? 'Короткая кампания' : 'Полная кампания'), por: 'baranov', wide: 1, text: C.x || '', opts: [{ n: 'В путь', sub: C.go || '', fn: () => introScene(() => startGame(mode)) }, { n: 'Сразу к делу', sub: 'без предыстории', fn: () => startGame(mode) }, { n: 'Назад' }] });
+}
+/* ---------- вступление: пять гравюр о том, как русские оказались в Америке; текст печатается сам ---------- */
+function introPic(k, W, H) {
+  const src = { wreck: () => A2f('engrave', 'shipwreck', W, H), hunt: () => BOOK.vignette('Промысел и труд', W, H), kodiak: () => A2f('epi', 'villages', W, H), charter: () => A2f('engrave', 'charter', W, H), you: () => A2f('epi', 'city', W, H) }[k];
+  let c = null; try { c = src && src(); } catch (e) { c = null; }
+  return c || BOOK.vignette('desk', W, H);
+}
+function introScene(done) {
+  const L = Array.isArray(TX.INTRO) && TX.INTRO.length ? TX.INTRO : null;
+  if (!L) return done();
+  let i = 0, n = 0;
+  music('menu');
+  openOv('intro', (o, ov) => {
+    const W = Math.min(220, S.VW - 40), H = Math.round(Math.min(S.VH * .42, W * .48));
+    const fin = () => { if (ov.fin) return; ov.fin = 1; done(); };
+    const draw = () => {
+      o.innerHTML = ''; n = 0;
+      const sl = L[i], box = el('div', 'intro');
+      const tx = el('div', 'itx'); ov.tx = tx; ov.full = fmt(sl.x);
+      const dots = el('div', 'idots'); L.forEach((q, k) => dots.append(el('i', k === i ? 'on' : '')));
+      const next = () => { if (n < ov.full.length) { n = ov.full.length; tx.textContent = ov.full; return; } sfx('page'); if (i >= L.length - 1) return fin(); i++; draw(); };
+      box.append(pic(introPic(sl.pic, W, H), W, H, 'ipic'), el('div', 'iyr', sl.y || ''), tx, el('div', 'ibt', dots, btn(i >= L.length - 1 ? 'Принять дела' : 'Дальше', next, i >= L.length - 1 ? 'g' : ''), btn('Пропустить', fin, 'sm')));
+      box.addEventListener('click', next);
+      o.append(box);
+    };
+    ov.tick = () => { if (!ov.tx || n >= ov.full.length) return; n = Math.min(ov.full.length, n + 2); ov.tx.textContent = ov.full.slice(0, n); if (n % 6 === 0) sfx('quill'); };
+    ov.refit = draw; ov.back = fin;
+    draw();
+  });
 }
 function help() {
   const A = TX.ABOUT && TX.ABOUT.find && TX.ABOUT.find(a => /Как играть/i.test(a.t || ''));
@@ -91,7 +139,7 @@ function winterScene(done) {
     const W = S.VW, H = S.VH, cnv = el('canvas', { cls: 'px', width: W, height: H }); cnv.style.width = W + 'px'; cnv.style.height = H + 'px';
     const x = cnv.getContext('2d'); x.imageSmoothingEnabled = false;
     const [work, wx] = ART.cv(CW, CH); wx.imageSmoothingEnabled = false;
-    const cap = el('div', 'wcap', `Зимовка ${G.year}–${G.year + 1}`, el('div', 'dim', 'коснитесь, чтобы пропустить'));
+    const WL = TX.WINTER || ['Конец навигации.'], cap = el('div', 'wcap', `Зима ${G.year}–${G.year + 1}`, el('div', 'wln', pickT(WL, G.year * 7 + 3)), el('div', 'dim', 'коснитесь, чтобы не ждать'));
     o.append(cnv, cap);
     const a = C.area, sc = Math.max(1, Math.ceil(Math.max(W / CW, H / CH))), vw = W / sc, vh = H / sc;
     const vx = clamp(Math.round(OF + (a[0] + a[2] + 1) * 8 - vw / 2), 0, Math.max(0, CW - vw)), vy = clamp(Math.round(OF + (a[1] + a[3] + 1) * 8 - vh / 2), 0, Math.max(0, CH - vh));
@@ -162,20 +210,20 @@ function drawEpi(ov) {
     L.append(el('div', 'eph', 'Летопись'));
     for (const l of G.log.slice(-12)) L.append(el('div', 'lsrc', l));
   }
-  L.append(row(btn('◄', () => { o.pg = Math.max(0, o.pg - 1); drawEpi(ov); }, 'sm', o.pg <= 0), el('span', 'dim', ` ${o.pg + 1} из ${pages + 1} `), btn('►', () => { o.pg = Math.min(pages, o.pg + 1); drawEpi(ov); }, 'sm', o.pg >= pages)));
+  L.append(row(btn('◄', () => { o.pg = Math.max(0, o.pg - 1); drawEpi(ov); }, 'sm', o.pg <= 0), el('span', 'dim', ` стр. ${o.pg + 1} из ${pages + 1} `), btn('►', () => { o.pg = Math.min(pages, o.pg + 1); drawEpi(ov); }, 'sm', o.pg >= pages)));
   // пять картинок летописи и три числа
   const fk = 'flag_' + ({ sold: 'us', usterr: 'us', soviet: 'red', autonomy: 'auto', dominion: 'dom', freecity: 'free', white: 'white', corp: 'corp', gubernia: 'ru', short: 'rac', liquid: 'ru' }[k] || 'rac');
   const strip = el('div', 'estrip'); for (const key of ['city', 'villages', 'sea', 'manor', fk]) { const c = A2f('epi', key, 64, 40); if (c) strip.append(pic(c, 36, 22, 'epic2')); }
   R.append(strip);
   const v = lg.inn, ot = Math.round(lg.ot);
-  R.append(el('div', 'eph', 'Три числа'),
-    el('div', 'tr', el('span', null, 'Люди в селениях к 1799 году'), el('b', null, `${Math.round(v * 100)}%`)),
-    el('div', 'tr', el('span', null, 'Каланы в море'), el('b', null, stockWord(ot))),
-    el('div', 'tr', el('span', null, 'Грамотные креолы'), el('b', null, String(lg.creoles))));
+  R.append(el('div', 'eph', 'Что осталось после вас'),
+    el('div', 'tr', el('span', null, 'Людей в селениях'), el('b', null, (v >= 1 ? 'больше, чем в 1799-м' : v >= .85 ? 'почти как в 1799-м' : v >= .6 ? 'на треть меньше' : v >= .4 ? 'вдвое меньше' : 'селения почти пусты') + (S.acct ? ` (${Math.round(v * 100)}%)` : ''))),
+    el('div', 'tr', el('span', null, 'Калана в море'), el('b', null, stockWord(ot))),
+    el('div', 'tr', el('span', null, 'Грамотных креолов'), el('b', null, lg.creoles > 0 ? String(lg.creoles) : 'ни одного')));
   const vt = lg.t > 40 ? 'добрая память' : lg.t > 0 ? 'спорное наследие' : 'тёмная страница';
-  R.append(el('div', 'eph', `Наследие: ${vt}`));
-  for (const p of lg.parts) R.append(el('div', 'tr', el('span', null, p[0]), el('span', p[1] >= 0 ? 'good' : 'bad', sgn(p[1]))));
-  R.append(el('div', 'tr', el('span', null, 'Прибыль за все годы'), el('b', null, rubl(G.cum))));
+  R.append(el('div', 'eph', `Как вас запомнили: ${vt}`));
+  for (const p of lg.parts.filter(q => q[1])) R.append(el('div', 'tr', el('span', null, p[0].replace(' к 1799 году', '')), el('span', p[1] >= 0 ? 'good' : 'bad', S.acct ? sgn(p[1]) : (p[1] > 0 ? '▲' : '▼').repeat(clamp(Math.ceil(Math.abs(p[1]) / 8), 1, 3)))));
+  R.append(el('div', 'tr', el('span', null, 'Заработано за все годы'), el('b', null, rubl(G.cum))));
   try { const mp = manorPic(160, 72); R.append(pic(mp, 160, 72, 'epic')); } catch (e) { /* без дома */ }
   body.append(L, R); scr.append(body); ov.append(scr);
 }
